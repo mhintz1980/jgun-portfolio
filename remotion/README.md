@@ -76,6 +76,22 @@ Compositions: `Showreel` (the film) and each act on its own under `Acts/`.
   enclosure. A full render took 106 min at `--concurrency=3` (the enclosure act is most of it).
 - Don't run `npx remotion upgrade` here (it crashes); bump with `npm install pkg@version`.
 
+### Post toolchain (installed 2026-11-15, owner machine)
+
+| Tool | Version | Where / how to call |
+|---|---|---|
+| ffmpeg | 8.1.1 full (gyan.dev), `minterpolate` verified | already on PATH |
+| @remotion/motion-blur, noise, paths | 4.0.540 exact — lockstep with the other four | added via `npm install --save-exact` into this folder |
+| scipy + numpy | 1.18.1 / 2.5.4 | `C:\Tools\filmtools\venv\Scripts\python.exe` (dedicated uv venv; global Python is uv-managed, PEP 668 blocks pip) |
+| ImageMagick | 7.1.2-34 Q16-HDRI (webp delegate built in) | `magick` (winget, machine PATH) |
+| cwebp | 1.6.0 | on user PATH via winget `Google.Libwebp` |
+| RIFE | rife-ncnn-vulkan 20221029, models incl. `rife-v4.6` | `C:\Tools\rife-ncnn-vulkan\rife-ncnn-vulkan-20221029-windows` (on user PATH); Vulkan verified on the Radeon 780M with a two-frame smoke test |
+
+- All seven `@remotion/*` packages are 4.0.540. `package.json`/`package-lock.json` changed —
+  commit them with the next film commit.
+- RIFE flavor note: no NVIDIA GPU here; rife-ncnn-vulkan drives the 780M through Vulkan
+  (fp16-capable), so there is no PyTorch install. Archival downloads live in `C:\Tools\_downloads\`.
+
 ## Review materials
 
 `review/` holds 18 stills (one per beat) and `contact-sheet.jpg`, extracted from the committed
