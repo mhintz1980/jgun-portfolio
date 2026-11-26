@@ -1,8 +1,9 @@
 # JG-044 sub-plan: Chapter 04, Renderings, Animation & StudioMark
 
-Written 2026-11-19. Status: **plan approved 2026-11-19 ("Approve, start P0"); P0 done
-same day; ruling 6 (pump mesh fill) done 2026-11-19; P1 not started.** No Modal spend.
-Next: the P1 Modal quote for Mark's go.
+Written 2026-11-19. Status (updated 2026-11-26): **P0-P4 done and live; P5 Astra ruling
+APPROVE WITH FIXES, both fixes landed (`6cd6e171` phone lens, `b4fc536d` gear readouts hidden
+off the cage beat). P3 = `00d6d667` (pump $0.20 + receiver $0.10). Gate 2 waits on Mark.**
+Per-thread evidence: `docs/ORCHESTRATION-STATUS.md`. The phase notes below are the history.
 Parent plan: `JG-044-homepage-merged-concept.md`. Record of the design session:
 `docs/HANDOFF-chapter4-studiomark-design-2026-11-18.md`.
 

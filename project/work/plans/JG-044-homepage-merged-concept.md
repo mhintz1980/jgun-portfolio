@@ -117,7 +117,7 @@ chapter button runs the version i tear and dive. No `.glb` on `/home/`.
 |---|---|---|
 | 01 Torque wrench | Torque wrench, rotate and explode (`C:/Projects/CAD/Default.glb`) | Pilot not started |
 | 02 Quiet Machine | Enclosure, 360 turn or section (`C:/Projects/CAD/RL300-SAFE/`) | Not started |
-| 03 Armament | AR-15 pattern carbine spin (120 frames, built) on the stage; drop lands on the approved armament cut plus an M249 reverse-engineering beat | Ruled 2026-11-20, see below |
+| 03 Armament | AR-15 pattern carbine spin (120 frames, built) on the stage; drop lands on the approved armament cut plus an M249 reverse-engineering beat | Interim drop reel live 2026-11-26 (`d1a8edae`), see below |
 | 04 Renderings, Animation & StudioMark | 3 assemblies + StudioMark console, see below | Planning |
 
 Still open for Mark: what dives 01-02 land on (showreel passage or one clip per
@@ -131,6 +131,11 @@ project). Chapter 03 is ruled below.
   the Project 03 dive, with the 5 existing stills preserved as `02 / 06`–`06 / 06`. Lazy
   loaded only when diving into Project 03 (0 requests on initial page load). Background
   audio: `music-bed-v1.mp3` (kept for background use, `project/work/evidence/jg-041-showreel/`).
+  **Updated 2026-11-26 (Mark: "keep them both… back to back"):** `drop-reel.mp4` is now the
+  AR-15 spin (22 s) + 0.5 s crossfade + the M249 interim WIP cut (18.2 s) = 39.7 s, 1920×1080,
+  30 fps, H.264 High, faststart, no audio, 8.8 MB; caption "Armament cut, then receiver
+  teardown (WIP)". Live as Pages `d1a8edae`; `main` `cce56b21`. Sources (gitignored):
+  `.scratch/ch03-m249-video/render/out/` in worktree `homepage-scrubbing-videos-ffaf5d`.
 - **2026-11-24 Owner rulings & expanded M249 video direction (Mark — updated same day):**
   - **Representative visuals approved** for all armament video content.
   - **Markimus-only rendered geometry rule (supersedes earlier `M249FN` video approval):**
@@ -177,6 +182,12 @@ project). Chapter 03 is ruled below.
   and rigged in `.scratch/ch03-m249-video/m249_ch03_studio_ready.blend` with a `$0` 7-shot
   darker-studio stills storyboard (100% Markimus CAD rendered; `m249_FN.glb` hidden ballpark
   reference only) awaiting Mark's verification before motion keyframes / Modal video render.
+- **Done 2026-11-26 (interim cut):** 280-frame `CAM_Anim_Review` render (frames 1-41 local
+  HIP, 42-280 Modal A10/A10G/L4 via `.scratch/ch03-m249-video/render/launch_m249.py`, $0.36
+  measured), assembled by `render/assemble_reel.py` with the redacted `[REF ONLY]` drawing beat
+  and a WIP hold note. **Next:** the revised cut once Mark models Fig. 6 internals, Fig. 1 small
+  hardware / barrel-locking lever and Fig. 10 shoulder rest / buttplate; re-render only the
+  changed shots, same launcher (quote first).
 
 ### Chapter 04: Renderings, Animation & StudioMark
 
