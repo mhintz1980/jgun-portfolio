@@ -1,7 +1,7 @@
 # Handoff — Ch03 interim drop reel live, `main` merged and pushed (2026-11-26b)
 
 - **Workspace:** `C:\Users\Markimus\.buzz\REPOS\jgun-portfolio` (main checkout, branch `main`)
-- **State:** `main` = `origin/main` = `cce56b21` (handoff commit on top is local, unpushed). Live
+- **State:** `main` = `origin/main` = `cce56b21` (handoff commit `26570826` + its fix-up on top are local, unpushed). Live
   `studiomark.dev/home/` = Cloudflare Pages `d1a8edae` (base `d2a820dd`).
 - **Previous handoff:** `docs/HANDOFF-ch03-m249-interim-render-2026-11-26a.md` (on `main` via the merge)
 - **Spend this session:** Modal $0.36 (pilot $0.004 + full $0.354, rate-derived from container
@@ -44,8 +44,11 @@ pilot and full apps were ephemeral and finished).
 
 ## Next action (one step)
 
-Get Mark's **Gate 2** ruling on the live prototype (`studiomark.dev/home/` = `d1a8edae`), per
-JG-044 plan phase 6 / Ch04 plan P5. Capture desktop + phone stills (light + dark) of the live
+First, the **Astra ruling on the new Ch03 drop reel** (the M249 cut and the spin + crossfade
+join have NOT been sent to Astra; every visual effect needs Astra's ruling before it counts as
+done). Send a packet like thread F's (`.scratch/ch04/astra-packet/`): contact sheet + the MP4,
+or ask Mark whether to skip it. Then get Mark's **Gate 2** ruling on the live prototype
+(`studiomark.dev/home/` = `d1a8edae`), per JG-044 plan phase 6 / Ch04 plan P5. Capture desktop + phone stills (light + dark) of the live
 page including the Project 03 dive with the drop reel playing (this browser dive check was
 not run this session), send the PNGs, and ask: approve Gate 2, or list fixes.
 If Gate 2 passes, the plan's next phase is **7 — wire `proto/merged/` into `src/home/`**
@@ -69,6 +72,9 @@ estimate beyond the plan's "about half the prototype cost again" (200-300k); sta
   rewritten to LF this session (no content change in git). Others may still trip Biome; the
   fix is the byte-level CRLF→LF rewrite in `AGENTS.md` — use Python, Git-Bash `grep` does not
   see `\r`.
+- `git status` in the main checkout lists 44 files as `M` while `git diff` is empty: they are
+  the CRLF→LF working-copy rewrites only. Do not commit them, and do not `git checkout` them
+  (that restores CRLF and the pre-push Biome check fails again).
 - The new cut was rendered at 24 fps and re-timed to 30 in the joined reel (every ~5th frame
   repeats; not visible at this pace).
 - Modal from Claude sessions: launch with
@@ -100,7 +106,7 @@ Read first:
 
 Workspace: C:/Users/Markimus/.buzz/REPOS/jgun-portfolio (main checkout, branch main; origin/main = cce56b21; live studiomark.dev/home/ = Pages d1a8edae).
 
-Next action: get Mark's Gate 2 ruling on the live prototype. Capture desktop + phone stills (light + dark) of studiomark.dev/home/, including the Project 03 dive with the drop reel playing, send the PNGs, and ask: approve Gate 2, or list fixes. If he approves, quote phase 7 (wire proto/merged into src/home/, Gate 3) in tokens before starting it.
+Next action: first get Astra's ruling on the new Ch03 drop reel (M249 cut + spin/crossfade join; packet like .scratch/ch04/astra-packet/: contact sheet + MP4), or ask Mark whether to skip it. Then get Mark's Gate 2 ruling on the live prototype. Capture desktop + phone stills (light + dark) of studiomark.dev/home/, including the Project 03 dive with the drop reel playing, send the PNGs, and ask: approve Gate 2, or list fixes. If he approves, quote phase 7 (wire proto/merged into src/home/, Gate 3) in tokens before starting it.
 
 Boundaries: no Modal/Higgsfield/cloud spend, no deploy, no push, and no phase 7 work without Mark's explicit go for that action. Never add .glb files to /home/. Do not commit, delete or prune .scratch/ch03-m249-video/ in worktree .claude/worktrees/homepage-scrubbing-videos-ffaf5d.
 ```
