@@ -69,6 +69,12 @@ vault `06-AI-Agents/plan-tooling-manifests.md`. Example: the JG-044 Chapter 04 p
   build/` trees (a byte-level CRLF→LF rewrite; `git checkout -f` will not fix it), and
   junction or install `node_modules` so `@biomejs/biome` is present (the shared checkout
   needed one `npm install` after 2026-11-09).
+- `node scripts/verify-launch-dist.mjs` enforces pre-deploy bundle guardrails on `dist/`:
+  zero M249 references, **R1** zero raw 3D model files (`.glb`, `.gltf`, `.obj`, `.fbx`,
+  `.step`, `.stp`, `.sldprt`, `.sldasm`, `.blend`) under `dist/armament/`, and **R2**
+  `<= 24 MiB` per file across all of `dist/` (Cloudflare Pages' 25 MiB hard ceiling).
+  Off-laptop rendering on Modal (`L4`/`L40S`) is unrestricted; `R1` restricts only public
+  web bundle files.
 
 ## Hard rules
 
@@ -158,6 +164,16 @@ HUD callouts, type pairing → repo-local `motion-webgl-inspiration`
 implementation code, ships a runnable vanilla three.js starter (`assets/starter-vanilla/`)
 and frame-capture/link-check scripts (`scripts/`), and complements `r3f-cad-cinematography`
 (motion law) and `animated-3d-video-sites`.
+
+Armament & non-WebGL scroll-scrubbable video walkthroughs (`R1`–`R9` — Blender 5.3.0 CAD
+shaders, section cutaways, GN springs/belts, Modal `5.3.0` Linux `L4`/`L40S` GPU worker,
+ray-cast occluded `ANCHOR_*` `walkthrough-manifest.json`, `-bf 0 -g 4` short-GOP MP4 chunks,
+and `src/scene/scrub-walkthrough/ScrubHudBridge.ts`) → master-shelf
+`armament-video-director` (`C:\Projects\skills-master\local\armament-video-director\SKILL.md`,
+v2.0.0) and `blender-scrub-walkthrough`
+(`C:\Projects\skills-master\local\blender-scrub-walkthrough\SKILL.md`, v1.0.0), with
+specialist subagent seats `blender-rig-builder`, `blender-shot-critic`, and
+`modal-scrub-packager` (`C:\Users\Markimus\.claude\agents\`).
 
 
 ## Cross-Agent Skill Locations
