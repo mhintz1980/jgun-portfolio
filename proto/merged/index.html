@@ -13,7 +13,7 @@
 @font-face{font-family:"Space Grotesk";src:url("/fonts/home/SpaceGrotesk.woff2") format("woff2");font-weight:300 700;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url("/fonts/home/JetBrainsMono.woff2") format("woff2");font-weight:100 800;font-display:swap}
 @font-face{font-family:"Michroma";src:url("/fonts/home/Michroma.woff2") format("woff2");font-weight:400;font-display:swap}
-:root{--paper:#f4f1ea;--ink:#14181d;--blue:#1d4e89;--accent:#f0703a;--studio:#0b1622;--void:#05070a;--ink-d:#e8e4da;--muted-d:#a9b4c2;
+:root{--paper:#f4f1ea;--ink-l:#14181d;--ink-d:#e8e4da;--ink:var(--ink-l);--reticle-ink:var(--ink-d);--blue:#1d4e89;--accent:#f0703a;--studio:#0b1622;--void:#05070a;--muted-d:#a9b4c2;
   --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--disp:"Archivo","Arial Narrow",sans-serif;--body:"Space Grotesk",system-ui,sans-serif;
   --gut:clamp(18px,3.2vw,56px);--ease:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -30,7 +30,7 @@ a{color:inherit}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
-/* difference layers: white here reads as ink on the paper and as paper inside the lens */
+/* The header, drawing annotations and later panels blend with the sheet. */
 .diff{position:fixed;z-index:10;color:#fff;mix-blend-mode:difference;pointer-events:none}
 .diff a,.diff button{pointer-events:auto}
 .frame{inset:12px;border:1px solid #fff;opacity:.55}
@@ -46,9 +46,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .panel{left:var(--gut);top:0;bottom:0;width:min(46vw,760px);display:flex;flex-direction:column;justify-content:center;gap:18px;will-change:transform,opacity;opacity:0;visibility:hidden}
 .panel.on{visibility:visible}
 .panel.open{width:min(58vw,1000px)}.panel.open h1{font-size:clamp(40px,6.1vw,112px);line-height:.94;text-wrap:wrap}
+.hero-ink{--reticle-mask:linear-gradient(transparent,transparent);position:fixed;inset:0;z-index:10;pointer-events:none;visibility:hidden}
+.hero-ink.on{visibility:visible}
+.hero-ink .panel{position:absolute;visibility:inherit;opacity:1;transform:var(--hero-shift,none)}
+.hero-ink-layer{position:absolute;inset:0;mask-image:linear-gradient(#000,#000),var(--reticle-mask);mask-composite:exclude}
+.hero-ink-inside{color:var(--reticle-ink);mask-image:var(--reticle-mask);mask-composite:add;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}
+.hero-ink-inside h1{-webkit-text-stroke-width:2.5px}
+.hero-ink .panel .k::before{background:currentColor}
 .dwg{position:fixed;z-index:2;right:-3vw;top:9vh;width:min(70vw,1180px);background:var(--blue);mix-blend-mode:multiply;opacity:0;pointer-events:none;transform-origin:62% 46%;will-change:transform,opacity}
 .dwg img{display:block;width:100%;background:#fff;mix-blend-mode:screen}
-.dark{--paper:#0c2238;--ink:#e8e4da}.dark .dwg{background:none;mix-blend-mode:screen}.dark .dwg img{filter:invert(1);background:none;mix-blend-mode:normal}
+.dark{--paper:#0c2238;--ink:var(--ink-d);--reticle-ink:var(--ink-l)}.dark .dwg{background:none;mix-blend-mode:screen}.dark .dwg img{filter:invert(1);background:none;mix-blend-mode:normal}
 .proj-p{width:min(36vw,600px)}.arm-p{width:min(30vw,480px)}
 .panel .k{display:flex;gap:14px;align-items:center}
 .panel .k::before{content:"";width:34px;height:1px;background:#fff}
@@ -159,12 +166,16 @@ svg.lead:not(#ann){display:none}
 <div class="diff lenstag mono" id="lenstag" aria-hidden="true">Shaded view</div>
 
 <main>
-  <div class="diff panel open" data-i="0">
-    <div class="k mono">20+ years · precision tooling · armament · pump packages</div>
-    <h1>I design the machines. Then I build what brings them to life.</h1>
-    <p>Mechanical designer and systems builder. Under every drawing here is the software I wrote to run it, track it and render it: production apps, engineering databases and an autonomous Blender pipeline.</p>
-    <div class="hint mono"><span id="hintA">Move: look under the print</span><span>Hold: open the lens</span><span>Scroll: down the gear train</span></div>
-    <b id="roll" hidden></b>
+  <div class="hero-ink" id="heroInk">
+    <div class="hero-ink-layer">
+      <div class="panel open" data-i="0">
+        <div class="k mono">20+ years · precision tooling · armament · pump packages</div>
+        <h1>I design the machines. Then I build what brings them to life.</h1>
+        <p>Mechanical designer and systems builder. Under every drawing here is the software I wrote to run it, track it and render it: production apps, engineering databases and an autonomous Blender pipeline.</p>
+        <div class="hint mono"><span id="hintA">Move: look under the print</span><span>Hold: open the lens</span><span>Scroll: down the gear train</span></div>
+        <b id="roll" hidden></b>
+      </div>
+    </div>
   </div>
 
   <div class="diff panel proj-p" data-i="1"></div>
@@ -188,7 +199,7 @@ svg.lead:not(#ann){display:none}
 
   <div class="diff panel" data-i="7">
     <blockquote><p>“It's rare to find a designer who understands the constraints of a 5-axis mill and the realities of the assembly line. Mark designs parts that are easy to machine and foolproof to assemble. He's run the machines, built the gearboxes, and tested the product. That experience is visible in every drawing he releases.”</p><footer class="mono">BCP</footer></blockquote>
-    <h2>Have a tangled design problem?</h2>
+    <h2>Need help bringing your design from concept to reality?</h2>
     <div class="links"><a class="mail" href="mailto:markworks.dev@gmail.com">markworks.dev@gmail.com</a></div>
     <div class="links mono"><a href="https://linkedin.com/in/mark-hintz-builds" rel="noopener">LinkedIn</a><a href="https://github.com/mhintz1980" rel="noopener">GitHub</a><span>studiomark.dev · work in progress</span></div>
   </div>

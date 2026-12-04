@@ -955,6 +955,14 @@ $('snd').addEventListener('click', () => sfx.toggle())
 /* ───────────── frame ───────────── */
 const panels = [...document.querySelectorAll('.panel')], veil = $('veil')
 if (matchMedia('(pointer: coarse)').matches) { $('hintA').textContent = 'The lens renders what the sheet draws'; $('pjX').textContent = 'Climb back out' }
+const heroInk = $('heroInk')
+const reticleInk = heroInk.firstElementChild.cloneNode(true)
+reticleInk.classList.add('hero-ink-inside')
+reticleInk.setAttribute('aria-hidden', 'true')
+reticleInk.inert = true
+reticleInk.firstElementChild.removeAttribute('data-i')
+reticleInk.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'))
+heroInk.append(reticleInk)
 const hdrEl = document.querySelector('header.top')
 let textTop = innerHeight   // phone: top of the visible text block, smoothed
 const ld = $('ld'), ldc = $('ldc'), ldb = $('ldb'), ldt = $('ldt'), lenstag = $('lenstag'), axis = $('axis'), ann = $('ann'), tags = [...document.querySelectorAll('.tag')]
@@ -1120,10 +1128,10 @@ function frame(now) {
   flash += (0 - flash) * K(5)
   U.uLens.value.set(ptr.sx * PR, (H - ptr.sy) * PR); U.uR.value = lensR * PR; U.uFull.value = full; U.uWarp.value = RM ? 0 : warp
   { const tt = Math.tan(camera.fov * Math.PI / 360); U.uProj.value.set(camera.aspect * tt, tt, cp.sh, cp.shY) }
-  const intro = fall.active ? 1 : sstep(.5, .6, oS); U.uIntro.value = intro
-  // the film stays in the lens from the top through Chapter 01 (torque wrench) and Chapter 02 (enclosure), then hands over before Chapter 03 (Mark 2026-11-22)
-  // (the opening keeps its own film as before; the full-lens moment keeps the 3D gear stack, Astra 2026-11-22)
-  const film = fall.active || FREEZE && !Q.has('o') ? 0 : Math.max(1 - sstep(.52, .66, oS), (1 - sstep(2.3, 2.55, pS)) * (1 - full))
+  const gearRevealStart = .5
+  const intro = fall.active ? 1 : sstep(gearRevealStart, .6, oS); U.uIntro.value = intro
+  // Finish the opening film fade before the gear train starts to appear.
+  const film = fall.active || FREEZE && !Q.has('o') ? 0 : 1 - sstep(.4, gearRevealStart, oS)
   U.uFilm.value = vid.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA ? film : 0
   if (film > 0 && vid.paused && !vid.error) vid.play().catch(() => {}); else if (film === 0 && !vid.paused) vid.pause()
   U.uTime.value = T; U.uScroll.value = pS * H; U.uFlash.value = flash
@@ -1151,9 +1159,18 @@ function frame(now) {
   let vOp = 0, vTop = H
   panels.forEach((el, i) => {
     const d = pS - i, op = sstep(.5, .16, Math.abs(d)) * hide * (i === 0 ? 1 - sstep(.08, .3, oS) : 1)
-    if (op > .004) { if (!el._on) { el._on = true; el.classList.add('on') } el.style.opacity = op.toFixed(3); el.style.transform = `translate3d(${(par * ptr.snx * -21.6).toFixed(1)}px,${(-d * 110 + par * ptr.sny * -12).toFixed(1)}px,0)`
+    const layer = i === 0 ? heroInk : el
+    if (op > .004) {
+      if (!layer._on) { layer._on = true; layer.classList.add('on') }
+      layer.style.opacity = op.toFixed(3)
+      const shift = `translate3d(${(par * ptr.snx * -21.6).toFixed(1)}px,${(-d * 110 + par * ptr.sny * -12).toFixed(1)}px,0)`
+      if (i === 0) {
+        const edge = lensR.toFixed(1) + 'px'
+        heroInk.style.setProperty('--hero-shift', shift)
+        heroInk.style.setProperty('--reticle-mask', `radial-gradient(circle at ${ptr.sx.toFixed(1)}px ${ptr.sy.toFixed(1)}px,#000 ${edge},transparent ${edge})`)
+      } else el.style.transform = shift
       if (mobile && op > vOp) { vOp = op; const c = [...el.children].find(k => k.offsetHeight); if (c) vTop = c.getBoundingClientRect().top } }
-    else if (el._on) { el._on = false; el.classList.remove('on'); el.style.opacity = 0 }
+    else if (layer._on) { layer._on = false; layer.classList.remove('on'); layer.style.opacity = 0 }
   })
   if (mobile) {   // phone: the paper veil starts where the text starts and is only there while text is
     if (vOp > .004) textTop += (vTop - textTop) * K(10)
