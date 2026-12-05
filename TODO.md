@@ -4,6 +4,8 @@
 
 > **Current owner policy:** [evolving portfolio and visual review](project/context/owner-specs/evolving-portfolio-and-visual-review-2026-10-31.md) governs publication, HUD priorities and evidence boundaries.
 
+> **2026-12-05 pickup.** Resume the read-only review of candidate work for `main` using the [worktree ledger](docs/worktree-consolidation-log-2026-11-25.md#5-december-5-resume-ledger) and [fresh-session handoff](docs/HANDOFF-worktree-consolidation-2026-12-05.md). The December 4 homepage reticle, gear reveal and footer are live. Gate 2 and the phase 7 React integration remain open. The December 4 homepage comparison checkout has uncommitted work to review. Mark is editing the final Armament video. Keep the interim reel live and GitHub `main` at its current tip unless Mark authorizes a change. [Production record](project/context/deployment.md#december-4-2026-homepage-release).
+
 > **Current status:** [current-status-2026-11-05](project/context/current-status-2026-11-05.md) (release identity, active lanes, open gates, next actions). Dated banners that used to sit here are preserved in [status history](project/context/status-history-2026-11-05.md).
 
 > **Canonical approved task queue.** Every new task has a stable `JG-###` ID and links to an accepted plan. Change a checkbox to `[x]` only after the matching verification record exists in [`project/work/evidence/`](project/work/evidence/) and the plan status is `verified`.

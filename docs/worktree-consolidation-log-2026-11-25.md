@@ -193,3 +193,40 @@ Permanent checkout count moved from 16 to 15. The 52 local branches and
 seven stashes remain. The old Chapter 03 checkout still holds its 883 MiB
 scratch archive source. Family B remains parked until Gate 3. The tagged
 production snapshot and Kilo `bumpy-battery` remain in place.
+
+## 5. December 5 resume ledger
+
+The December 5 read-only check found 16 registered worktrees, 53 local branches
+and seven stashes. GitHub `main` was `cce56b21`. Local `main` at the start of the
+documentation checkpoint was `e8b17cda`, eight commits ahead. Local-only files
+in the main checkout include `.skills.json` and the provisional December 1 handoff.
+Use the [December 5 handoff](HANDOFF-worktree-consolidation-2026-12-05.md) to resume.
+
+### In `main` or preserved
+
+| Work | Verified disposition |
+|---|---|
+| Chapter 3 interim reel | `feat/ch03-arm-drop-video` tip `6fa95bda` is in both local and GitHub `main` via `09c256c3`. The December 4 rollout preserved the published reel byte for byte. |
+| November Chapter 3 records | `26570826`, `d11260d6` and `0276baa1` are in local `main`. The retired silent-machine checkout's tip is `d11260d6`. Its source ref and archived local skills remain available. |
+| Previously approved cleanup | `9cf1256d` records items 5, 6, 7, 9, 11 and 12 as completed. Item 10 remains open with the method decision below. |
+| Showreel dependency work | GitHub backup tag `backup/showreel-v3-2026-12-01` points to `b3218ae0`. Treat it as a backup. A change to `main` needs its own scope and review. |
+| Homepage correction | `7ea9136a` and `e8b17cda` landed in local `main`. The homepage-only Cloudflare update is live. [Production and verification record](../project/context/deployment.md#december-4-2026-homepage-release). |
+| Armament walkthrough groundwork | `64a55640` and `fb9fc9aa` are in local `main`. The December 4 upload preserved the existing public Armament pages. [Separate walkthrough handoff](HANDOFF-project1-dmr-scrub-walkthrough-2026-12-03.md). |
+| Chapter 3 production assets | Mark asked to keep the Blender scenes, video cuts, storyboard and contact sheets. The local `.archive/ch03-armament-video-2026-12-01/README.md` indexes 25 SHA-256-verified copies (three scenes, six videos and 16 images, 174.2 MiB). Mark is editing the final video. |
+
+### Remaining work and decisions
+
+| Worktree or branch | State and next decision |
+|---|---|
+| `C:/Projects/jgun-portfolio-home-baseline-6fa95bda` → `homepage-phase-1-2026-12-04` | Committed tip `6fa95bda` is contained in `main`. The checkout has edits to `proto/merged/index.html` and `proto/merged/main.js`, and untracked `proto/merged/static.html`. Compare those files against the live fixes in `main` and the [December 3 jury plan](<C:/vaults/markimus-SecondBrain/04-Projects/Portfolio-Site/2026-12-03-homepage-jury-improvement-plan.md>). Preserve the checkout while that work is reviewed. |
+| `home/art-rounds-2026-11-22` at `7aefea8a` | Tip is on GitHub. Mark still needs to decide whether to carry over any art or music. The earlier trial against `main` had four conflicts. |
+| `jg044/bitmap-ring` at `3884a2b4` | Tip is on GitHub. The branch mixes art passes and an earlier 1° turn experiment that was rolled back for performance. The earlier trial had five conflicts. Review scope with Mark before bringing over work. |
+| `claude/homepage-redesign-20261111` at `1b600c6c` | Tip is on GitHub. Earlier React design work awaits a ruling on any details worth carrying forward. The earlier trial had six conflicts. |
+| `homepage-scrubbing-videos-ffaf5d` → `feat/ch03-arm-drop-video` | Code is contained and the selected media archive exists. The original checkout still holds the broader scratch set (about 883 MiB at the audit), local skills and logs. Keep it while Mark is editing. Any retirement requires a fresh inventory and owner approval. |
+| Kilo `powerful-astronaut` at `cce56b21` | Item 10 remains open. Its commit is contained. The installed Kilo removal can force-delete a checkout. Keep it registered until Mark authorizes a non-force method and ownership and contents have been rechecked. |
+| Detached production and Kilo checkouts | `deploy-home-d2a820dd` is the protected production snapshot, with a staged build and GitHub tag `snapshot/deploy-home-2026-11-14` pointing to `d2a820dd`. `bumpy-battery` at `4b3a6147` is contained in `main` and stays protected pending an owner decision. |
+| `integration/tw-film-2026-11-21` at `fd7c7beb` | The GitHub tip contains `jg-041/armament-wiring` (`70b4a1a2`), `jg-041/higgsfield-improvements` (`0e3037cb`), `feat/torque-debris-field` (`95491f47`) and `torque-wrench/rebuild` (`5f49050d`). The branch is outside `main`. Keep Family B parked until Gate 3. The previous integration-to-main trial had 27 conflicts. |
+| `feat/metrology-models` at `3c3ced05` and `codex/jg041-b4-retirement` at `ff3aefb3` | Both tips are on GitHub and outside `main`. Metrology is also outside `fd7c7beb`; its prior trial into that branch had 10 conflicts and the historical integration run recorded four Vitest failures. Carry those results forward as historical until rechecked. The retirement branch removes routes and code and needs its own approval. |
+| Torque parent, nested worktrees, other refs and stashes | Preserve `jgun-torque-wrench`, its two nested worktrees and their ignored output. Inspect both children before any future parent retirement. Keep all branch refs and seven stashes in this pass, including work without registered checkouts. |
+
+The December 4 incremental release leaves the [JG-044 Gate 2 and phase 7 work](../project/work/plans/JG-044-homepage-merged-concept.md) open. Confirm candidate ownership and approvals, compare worktree changes and branch diffs against current `main`, and record the paths in the first proposed batch. Treat earlier conflict counts as history and rerun merge simulations only for selected candidates. Continue with the approved scope after review.

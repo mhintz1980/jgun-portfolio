@@ -4,6 +4,11 @@ Coordinator branch `claude/homepage-prototype-gate-2-be5a82`. Prompt:
 `docs/PROMPT-orchestration-2026-11-20.md`. Update this table whenever a thread reports; the
 evidence column records what the coordinator checked, not what the thread said.
 
+**2026-12-05 thread G update.** `integration/tw-film-2026-11-21` at `fd7c7beb`
+is on GitHub. It remains parked until Gate 3. The [resume ledger](worktree-consolidation-log-2026-11-25.md#5-december-5-resume-ledger)
+records what reached `main`, the open owner decisions and the next review.
+The table below preserves the original orchestration results.
+
 | Thread | Branch / where | State | Last verified evidence |
 |---|---|---|---|
 | Live site | Pages `d1a8edae` (2026-11-26, base `d2a820dd`: Project 03 drop reel = AR-15 spin + M249 interim WIP cut; `main` `cce56b21`; between: `c658fda9` 60 fps video turns) | live | 2026-11-26: live `/home/arm/drop-reel.mp4` sha256 matches `main`, live `main.js` carries the new caption; no browser dive check. |

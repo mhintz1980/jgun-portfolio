@@ -1,6 +1,32 @@
 # Deployment — studiomark.dev Runbook (JG-019)
 
-> **Current production, 2026-11-14:** the owner-supplied HTML homepage export is
+## December 4, 2026 homepage release
+
+Cloudflare Pages production `7888d033-9d35-4d63-bb47-f9cffd470ca4` is serving
+[studiomark.dev/home](https://studiomark.dev/home/). Wrangler confirmed it was
+the latest production deployment on December 5. The previous production
+deployment `d1a8edae-3dab-45d5-8c7c-eae31b9c22f2` is the rollback target.
+
+- The upload used the preserved production source `d2a820dd` and the homepage
+  files from local `e8b17cda` (includes `7ea9136a`). Only `home/index.html` and
+  `home/main.js` differed from the previous production stage across 3,077
+  files. The release includes hero text inversion under the reticle in both
+  themes, the gear render at the gear-train section and the updated footer.
+  GitHub `main` stayed at `cce56b21`.
+- The public interim Chapter 3 `home/arm/drop-reel.mp4` matched the previous
+  stage, SHA-256 `ee62bd811041ff99799a605ad7fcf3c437db8b6ef338d4bd4b51d44be58e5331`.
+  Mark is editing the final video. The staged upload passed the launch
+  validator and the 53 required file checks. The isolated repo check passed
+  1,575 unit tests, lint, TypeScript and Station 2. Live desktop and 390 px
+  reduced-motion smoke checks passed, including the reticle handoff and footer.
+  Frame-time samples varied between repeats. Stable 60 fps remains unverified.
+- Local evidence under `.scratch/home-reticle-theme-2026-12-01/` includes
+  `deploy-2026-12-04/manifest.json`, `deploy-2026-12-04/live-hashes.json`,
+  `deploy-2026-12-04/wrangler-deploy.log` and `perf/`.
+
+## Historical release notes
+
+> **2026-11-14:** the owner-supplied HTML homepage export was
 > live as **`31e75c81-5175-46ed-ae64-75e38b7a1b6d`**, from clean production source
 > **`d2a820dd81666e231488ac053601fbc8e5d9f97b`**. The same homepage correction is
 > on main as **`3e014a7f`**. Production was built from the previous published source
