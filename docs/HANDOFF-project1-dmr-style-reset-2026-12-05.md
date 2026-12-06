@@ -15,15 +15,13 @@ What Mark wants to see, regardless of software:
 - **Motion:** components moving realistically during disassembly; exploded views carried by camera orbits and zooms.
 - **Environment:** a set or environment built procedurally (geometry and shader nodes), not a gray floor.
 
-### Open decision for Mark: format and size (blocks the pitch)
+### Decided (Mark, 2026-12-06): one master edit, two cuts
 
-A 30 s film with synced typewriter or etch sound is a different thing from the silent scroll-scrub with a DOM HUD that the 2026-12-03 plan builds. A scrubbed video cannot carry synced sound.
-
-**Recommendation: one master edit, two cuts from the same renders.**
+A 30 s film with synced typewriter or etch sound is a different thing from the silent scroll-scrub with a DOM HUD that the 2026-12-03 plan builds, because a scrubbed video cannot carry synced sound. Mark approved making both from one master edit and the same renders:
 - **(a) The film:** 30 s with sound and baked-in type, played on the page and usable as a reel.
 - **(b) The scrub cut:** reuses the shots, silent, with the live DOM HUD.
 
-Mark picks at the pitch sheet. Constraints to plan around:
+Every direction on the pitch sheet must work in both cuts. Constraints to plan around:
 - **R2 file cap:** every `dist/` file must be ≤ 24 MiB. A 30 s 1080p film with audio fits only if the whole file stays under about 6 Mbps. Either encode it to that budget or host the film outside `dist/`, which is Mark's call.
 - **Frame count:** 30 s is 720–900 frames, against 360 for v8. At the report's estimate of about $5.30 per finished minute, that is roughly $2.50–3 per full pass. **Budget $5–15 with re-renders**, which fits inside the $30/month Modal ceiling. Modal stays **off** until Mark says go.
 
@@ -96,7 +94,7 @@ Mark picks at the pitch sheet. Constraints to plan around:
    - **Token estimate:** about 40–60k per deep film and about 10k per skim, so roughly **250–350k** for 4 deep and 4 skimmed. Quote the figure before starting.
    - Write the **measured** numbers into `armament-video-director` §5, replacing the placeholders.
 3. **Pitch step (restored from v1).**
-   - Settle the open format decision above on the same sheet.
+   - Show for each direction how it plays in both cuts (the film and the scrub).
    - 3–4 distinct directions for a **30 s** DMR piece, each with 2–3 EEVEE hero stills from the v8 scene plus a one-line beat list (shots, type effect, transition style, environment). Each direction must show range across lens, type, editing and environment, not just a new light setup.
    - Light them to the `scenario-blender-lighting-rendering` gates: world strength 0, near-black floor, value study and a compositor finish.
    - Frame them to the `r3f-cad-cinematography` camera laws.
@@ -108,7 +106,14 @@ Mark picks at the pitch sheet. Constraints to plan around:
    - Fix the near-vertical leaders on 390×844.
    - If Mark picks the film cut, design the baked-in type effects and the SFX list from the measured timings.
    - Sourcing SFX or music, licensed or generated, is a separate ask to Mark. Nothing is installed or bought without his go.
-6. Then the Modal quote (R7: 720–900 frames, budget $5–15), the beauty render, the edit and sound mix, Stage 4 integration, and Stage 5. In Stage 5, fold the `blender-by-parts` look-pass and blind-judge method into `armament-video-director`.
+6. **Render backend: compare before quoting.** Mark's Google subscription gives a **Google Colab MCP** with Google cloud GPUs and TPUs, dozens of hours a month at no extra cost. It may beat Modal, so check it first:
+   - Is the MCP available to the session? Run `mcporter list`, or look for it among the session's tools. If it is missing, tell Mark; don't set it up around him.
+   - Which GPUs are offered, and does Blender 5.3 Cycles run headless on them? TPUs can't run Cycles, so they only fit tasks like encoding or analysis.
+   - What are the session time limits? Can our packed-code, frame-number-only renders run in chunks that resume?
+   - Is the output deterministic against Modal L4? Use the report's two-container hash test.
+   - Render one hero frame on each backend and compare time and pixels, then recommend one.
+   - Rendering still needs Mark's go, whichever backend wins.
+7. Then the render quote (R7: 720–900 frames; Modal budget $5–15, Colab quota hours), the beauty render, the edit and sound mix, Stage 4 integration, and Stage 5. In Stage 5, fold the `blender-by-parts` look-pass and blind-judge method into `armament-video-director`.
 
 Clone `https://github.com/mhintz1980/blender-to-web.git` to `C:\Projects\blender-to-web` when step 4 starts. A scratch clone of it from this session is not durable.
 
@@ -139,7 +144,8 @@ Already done: yt-dlp upgraded (it is a uv tool: `uv tool upgrade yt-dlp`). Mark 
 Exact next action:
 1. Run research run 2 (handoff step 1). Drop the no-spend overrides in last30days-run.sh, check the key with `doctor --cached --json`, run at default depth, report the 💳 credits line, and ask before going deeper. Start the Rittman downloads with audio (handoff step 2) at the same time.
 2. Quote the frame-study token estimate (~250–350k), then run the tiered frame study with the added checklist rows. Save measured numbers into armament-video-director §5.
-3. Pitch 3–4 directions for the 30 s piece, each with 2–3 EEVEE stills and a beat list, on one sheet, and settle the open format decision there (film with sound, scrub cut with the DOM HUD, or both; R2's 24 MiB cap limits the film to about 6 Mbps or hosting outside dist/).
+3. Pitch 3–4 directions for the 30 s piece, each with 2–3 EEVEE stills and a beat list, on one sheet. Format is decided: one master edit, two cuts (a film with sound and baked-in type, plus a silent scrub cut with the DOM HUD). R2's 24 MiB cap limits the film to about 6 Mbps, or it is hosted outside dist/.
+4. Before any render quote, compare the Google Colab MCP (Mark's subscription: Google GPUs/TPUs, dozens of hours a month) against Modal (handoff step 6).
 
 Do not render beauty frames or call Astra until Mark says so.
 
