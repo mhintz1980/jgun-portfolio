@@ -1,6 +1,31 @@
 # Handoff: Project 1 — 7.62 DMR, style reset before beauty render (2026-12-05)
 
-Supersedes the "next action" of `docs/HANDOFF-project1-dmr-scrub-walkthrough-2026-12-03.md`. Its hard boundaries still apply (repeated at the bottom).
+Supersedes the "next action" of `docs/HANDOFF-project1-dmr-scrub-walkthrough-2026-12-03.md`. Its hard boundaries still apply (repeated at the bottom). Revised the same day after Mark's reply, adding the goal below, research run 2 and the wider study scope.
+
+## Goal (Mark, 2026-12-05, verbatim intent)
+
+A **studio-quality video of about 30 seconds** that shows video-creation ability and armament-design skill together. The firearm is only the subject of the armament page. What the page sells is **Mark's ability to deliver high-quality work**: "In a world full of single purpose tools, I'm a swiss army knife." Every choice gets judged on whether it shows range and finish, not on gun accuracy alone.
+
+What Mark wants to see, regardless of software:
+
+- **Lens:** focal-length choices, depth of field and rack focus, motion blur.
+- **Type:** animated text, leaders and spec callouts with real effects (typewriter, laser etch and the like), with **sound** to match.
+- **Editing:** cuts between angles and the transitions joining them.
+- **Close-ups:** macro shots of interesting details.
+- **Motion:** components moving realistically during disassembly; exploded views carried by camera orbits and zooms.
+- **Environment:** a set or environment built procedurally (geometry and shader nodes), not a gray floor.
+
+### Open decision for Mark: format and size (blocks the pitch)
+
+A 30 s film with synced typewriter or etch sound is a different thing from the silent scroll-scrub with a DOM HUD that the 2026-12-03 plan builds. A scrubbed video cannot carry synced sound.
+
+**Recommendation: one master edit, two cuts from the same renders.**
+- **(a) The film:** 30 s with sound and baked-in type, played on the page and usable as a reel.
+- **(b) The scrub cut:** reuses the shots, silent, with the live DOM HUD.
+
+Mark picks at the pitch sheet. Constraints to plan around:
+- **R2 file cap:** every `dist/` file must be ≤ 24 MiB. A 30 s 1080p film with audio fits only if the whole file stays under about 6 Mbps. Either encode it to that budget or host the film outside `dist/`, which is Mark's call.
+- **Frame count:** 30 s is 720–900 frames, against 360 for v8. At the report's estimate of about $5.30 per finished minute, that is roughly $2.50–3 per full pass. **Budget $5–15 with re-renders**, which fits inside the $30/month Modal ceiling. Modal stays **off** until Mark says go.
 
 ## Where it stands
 
@@ -31,34 +56,65 @@ Supersedes the "next action" of `docs/HANDOFF-project1-dmr-scrub-walkthrough-202
 
 ## Exact next action
 
-**Decision (Lead, 2026-12-05): do the YouTube frame study, scoped tightly, and download once for two uses: measurement, then blind-judge reference.**
+**Decision (Lead, 2026-12-05, revised): widen the reference set with a paid research run, then frame-study a tiered shortlist. Download once and use the footage twice: first for measurement, then as the blind-judge reference.**
 
-0. **Mark first (blocking):**
-   - (a) Upgrade yt-dlp. The installed 2026.08.19 fails with "Requested format is not available". Run `winget upgrade yt-dlp.yt-dlp` or `yt-dlp -U`. Mark installs packages himself; don't route around it.
-   - (b) Give the go-ahead to download the videos for **private local study**. Rittman's descriptions bar redistribution.
-1. **Stage 1 benchmark audit (about 1–1.5 h, no Modal cost).**
-   - Run `armament-video-director/scripts/extract_benchmark.ps1 -KeepVideo` into `C:\Projects\CAD\Armament\benchmarks\`. That folder is outside every repo; never put it in `public/` or `.scratch/` of a deployable tree.
-   - Videos: Rittman *Total Round Control* (`-4pQ_Vo3opk`), *AK-47* (`_eQLFVpOYm4`) and *Glock* (`V2RDitgCaD0`), plus 3DGunner *M249* (`DXKToGo7VEg`) for teaching order only.
-   - Measure the report's frame-study checklist. Script the pixel sampling (black level, material values, shell opacity) with PIL. Read cut lists and moves from contact sheets and stills, keeping to about 12–15 stills per video.
-   - Token estimate: about 150–250k for the vision reads. Quote it before starting.
+0. **Unblocked (done 2026-12-05):**
+   - **yt-dlp upgraded to 2026.12.06.** It is a **uv tool**, so `winget` can't see it. Upgrade it with `uv tool upgrade yt-dlp`. A 1080p simulate on `-4pQ_Vo3opk` passed.
+     - It warns that no JS runtime was found. This doesn't block anything. If formats go missing, add `--js-runtimes node` or install deno.
+   - **Mark approved downloads for private local study** of the benchmark videos and of any films research run 2 shortlists.
+   - **Mark has not approved Modal rendering.**
+1. **Research run 2: credits approved by Mark.** Run it before the frame study, or in parallel with the Rittman downloads, which can start right away.
+   - Run it with the `last30days` skill from `C:\Projects\Research`. Save under `topics/mechanical-animation/` with a new date suffix.
+   - **Turn the spend back on.** `sources/last30days-run.sh` exports `SCRAPECREATORS_API_KEY=disabled-no-spend`, `LAST30DAYS_REDDIT_SC_MIN_ITEMS=0` and `LAST30DAYS_YT_SC_MIN_ITEMS=0`, which override any real key. Copy the script, drop those exports, and take `youtube_comments`, `instagram`, `tiktok` and `pinterest` out of `EXCLUDE_SOURCES`, since that is where motion design is posted.
+   - **Check the key first.** Run `doctor --cached --json` and confirm ScrapeCreators shows as configured (`has_scrapecreators`). "Configured" in the first report is not proof of a key. If it is missing, tell Mark; don't route around it.
+   - **Spend cap.** Run at default depth first, then report the engine's 💳 credits line. **Ask Mark before any `--deep` or repeat run.** No price has been verified, so don't quote one.
+   - **Make the research software-agnostic**, since tools don't matter, only results. Send one query per category:
+     1. Product and CGI commercial cinematography (lens, depth of field, motion blur)
+     2. Firearm and mechanical 3D breakdown animation
+     3. Exploded views driven by orbit and zoom moves
+     4. Kinetic type and HUD callouts with sound design (typewriter, laser etch, scramble or decode)
+     5. Macro detail shots on hard-surface products
+     6. Transitions between angles in product films
+     7. Procedural environments in Blender (geometry and shader nodes)
+   - **Recency is not the point** for a reference shortlist. Use a longer `--days` window, plus a plain web-search lane for Vimeo, Behance and ArtStation product films and motion-design studio reels, which last30days probably doesn't reach.
+   - **Output:** a shortlist of **6–8 reference films** (URL, why it earns a place, which categories it covers) grouped by category, plus the techniques and tools behind each, with Blender equivalents where they exist.
+   - **Retry what failed last time:** blender.org returned 403, so read the 5.3 release notes (motion blur, light linking, color management) through another route, such as the browser or a GitHub mirror.
+2. **Frame study, tiered (no Modal cost).**
+   - **Downloads:** run `armament-video-director/scripts/extract_benchmark.ps1 -KeepVideo` into `C:\Projects\CAD\Armament\benchmarks\`. That folder is outside every repo; never put it in `public/` or the `.scratch/` folder of a deployable tree.
+     - **Keep the audio:** use format `bv*[height<=1080]+ba`. Without audio the sound rows can't be measured.
+   - **Deep pass (3–4 films):** Rittman *Total Round Control* (`-4pQ_Vo3opk`) plus the 2–3 strongest picks from run 2.
+   - **Contact-sheet skim (the rest):** Rittman *AK-47* (`_eQLFVpOYm4`) and *Glock* (`V2RDitgCaD0`), 3DGunner *M249* (`DXKToGo7VEg`) for teaching order only, and the remaining run 2 picks.
+   - **Measure the report's frame-study checklist, plus these rows Mark added:**
+     - [ ] Text effects: typewriter, laser-etch or decode reveal; characters per second; and how the reveal is timed against its SFX
+     - [ ] Sound: SFX onset times against picture events, via ffmpeg `silencedetect`/onset detection on the audio track, or caption timing at minimum; music beds and level changes
+     - [ ] Transition style per cut between angles (match cut, whip pan, light wipe, focus pull, hard cut) and its frame count
+     - [ ] Macro close-ups: focal length estimate, how shallow the focus is, how long they hold, which details get chosen
+     - [ ] Disassembly realism: order, ease-in/ease-out, small settles or overshoot, whether parts rotate as they come free
+     - [ ] Exploded views: orbit degrees and zoom while exploding, part stagger in frames
+     - [ ] Environment: what the set is (procedural floor, haze, practical lights, background depth) and its value against the hero
+   - Script the pixel sampling (black level, material values, shell opacity) with PIL. Read cut lists and moves from contact sheets and stills: about 12–15 stills per deep film, one contact sheet per skimmed film.
+   - **Token estimate:** about 40–60k per deep film and about 10k per skim, so roughly **250–350k** for 4 deep and 4 skimmed. Quote the figure before starting.
    - Write the **measured** numbers into `armament-video-director` §5, replacing the placeholders.
-2. **Pitch step (restored from v1).**
-   - 3–4 distinct directions for the DMR, each with 2–3 EEVEE hero stills from the v8 scene.
+3. **Pitch step (restored from v1).**
+   - Settle the open format decision above on the same sheet.
+   - 3–4 distinct directions for a **30 s** DMR piece, each with 2–3 EEVEE hero stills from the v8 scene plus a one-line beat list (shots, type effect, transition style, environment). Each direction must show range across lens, type, editing and environment, not just a new light setup.
    - Light them to the `scenario-blender-lighting-rendering` gates: world strength 0, near-black floor, value study and a compositor finish.
    - Frame them to the `r3f-cad-cinematography` camera laws.
    - Show Mark **one sheet**. He picks.
-3. **Look pass, then blind rounds.** Use `blender-by-parts`: write the pass rule in a SCORE.md first. Fresh judges compare our draft frames with the local Rittman reference (`tools/blind_sheet.py --theirs`). Judges name light, lens, the big moment and effects.
-4. **HUD track (in parallel, no render needed):**
+4. **Look pass, then blind rounds.** Use `blender-by-parts`: write the pass rule in a SCORE.md first. Fresh judges compare our draft frames with the local reference films (`tools/blind_sheet.py --theirs`). Judges name light, lens, the big moment and effects.
+5. **Type, HUD and sound track (in parallel, no render needed):**
    - Run `motion-webgl-inspiration`: 3–5 live references, then a Reference Brief.
    - Run `impeccable` for the callout styling in `TorqueInspectionOverlay`.
    - Fix the near-vertical leaders on 390×844.
-5. Then the Modal quote (R7), beauty render, Stage 4 integration, and Stage 5. In Stage 5, fold the `blender-by-parts` look-pass and blind-judge method into `armament-video-director`.
+   - If Mark picks the film cut, design the baked-in type effects and the SFX list from the measured timings.
+   - Sourcing SFX or music, licensed or generated, is a separate ask to Mark. Nothing is installed or bought without his go.
+6. Then the Modal quote (R7: 720–900 frames, budget $5–15), the beauty render, the edit and sound mix, Stage 4 integration, and Stage 5. In Stage 5, fold the `blender-by-parts` look-pass and blind-judge method into `armament-video-director`.
 
-Clone `https://github.com/mhintz1980/blender-to-web.git` to `C:\Projects\blender-to-web` when step 3 starts. A scratch clone of it from this session is not durable.
+Clone `https://github.com/mhintz1980/blender-to-web.git` to `C:\Projects\blender-to-web` when step 4 starts. A scratch clone of it from this session is not durable.
 
 ## Hard boundaries (unchanged)
 
-- Rules R1–R9 are owner-approved. Modal (L4/L40S) is allowed, but **quote the cost before any paid beauty frames** (R7).
+- Rules R1–R9 are owner-approved. Modal (L4/L40S) is allowed in principle, but **quote the cost before any paid beauty frames** (R7). **As of 2026-12-05 Mark said: no Modal rendering yet.** Wait for his go.
 - On-screen labels are pattern-only. No brand names (PI-Arms, FUMA-K), logos, dimensions, GD&T or part numbers.
 - R1/R2: no 3D model files in `public/` or `dist/armament/`. Every `dist/` file must be ≤ 24 MiB.
 - Leave foreign uncommitted files untouched: `.skills.json`, `docs/HANDOFF-worktree-consolidation-2026-12-01.md`, `proto/merged/*` and `.scratch/ch03-*`. Never run `git add -A`, `git push` or `deploy-studiomark.ps1` without Mark's go.
@@ -76,9 +132,16 @@ Read first:
 3. C:\Projects\Research\topics\mechanical-animation\2026-12-05-cinema-grade-mechanical-animation-blender.md (focus on "Who sets the bar", "Workflows" and "Frame-study checklist")
 4. C:\Projects\skills-master\local\armament-video-director\SKILL.md
 
-Goal: raise Project 1 (the 7.62 DMR scroll-scrub walkthrough on /armament/) to portfolio "rockstar" quality before any Modal spend. Mark judged the v8 render and the HUD mock "well done but the style is lacking".
+Goal: a studio-quality ~30 s DMR piece for /armament/ that sells Mark's ability to deliver ("a swiss army knife in a world of single-purpose tools"). It has to show video craft and armament design together: lens and depth of field, motion blur, animated type and leaders with sound, cuts and transitions, macro close-ups, realistic disassembly, exploded orbits, and a procedural environment. The firearm is the subject, not the product. Mark judged v8 "well done but the style is lacking".
 
-Exact next action: confirm with Mark that (a) yt-dlp has been upgraded and (b) he approves downloading the 4 benchmark videos for private local study. Then run the Stage 1 benchmark audit exactly as the handoff's "Exact next action" step 1 describes, and quote the token estimate first. Save measured numbers into armament-video-director §5. After that, pitch 3–4 directions with 2–3 EEVEE stills each, shown on one sheet. Do not render beauty frames or call Astra until Mark says so.
+Already done: yt-dlp upgraded (it is a uv tool: `uv tool upgrade yt-dlp`). Mark approved private-study downloads and ScrapeCreators credits for research run 2. Modal is NOT approved.
+
+Exact next action:
+1. Run research run 2 (handoff step 1). Drop the no-spend overrides in last30days-run.sh, check the key with `doctor --cached --json`, run at default depth, report the 💳 credits line, and ask before going deeper. Start the Rittman downloads with audio (handoff step 2) at the same time.
+2. Quote the frame-study token estimate (~250–350k), then run the tiered frame study with the added checklist rows. Save measured numbers into armament-video-director §5.
+3. Pitch 3–4 directions for the 30 s piece, each with 2–3 EEVEE stills and a beat list, on one sheet, and settle the open format decision there (film with sound, scrub cut with the DOM HUD, or both; R2's 24 MiB cap limits the film to about 6 Mbps or hosting outside dist/).
+
+Do not render beauty frames or call Astra until Mark says so.
 
 Hard boundaries: R1–R9 (quote Modal cost before beauty frames); pattern-only labels (no brands, logos, dimensions or part numbers); no 3D files in public/ or dist/armament/, and every dist/ file ≤ 24 MiB; benchmark footage stays local and is never redistributed; leave the foreign uncommitted files untouched (.skills.json, docs/HANDOFF-worktree-consolidation-2026-12-01.md, proto/merged/*, .scratch/ch03-*); no git add -A, git push or deploy without Mark's go.
 ```
