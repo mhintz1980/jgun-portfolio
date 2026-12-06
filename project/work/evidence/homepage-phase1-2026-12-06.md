@@ -6,4 +6,6 @@ The preceding production Pages deployment is `7888d033-9d35-4d63-bb47-f9cffd470c
 
 Pre-release checks: `npm run check` passed 1,575 tests and Station 2; `npm run build` passed (large-chunk warnings); `verify-launch-dist.mjs` passed 3,078 files, 53 required files, zero restricted model references or raw armament 3D files, all files <= 24 MiB. Staged desktop 1280 and phone-width 390 checks passed with normal and reduced motion for navigation, project open/close focus, current footer, reticle toggle, and no-JavaScript/blocked-module fallback. Independent review found a reticle duplicate-label mismatch, fixed and verified in both motion modes. No final 60 fps or screen-reader acceptance is claimed.
 
-This record describes preparation, not a claim that production was deployed; see the deployment record for the resulting Pages ID and live checks.
+## Deployment (2026-12-06)
+
+Merge `7ac6f8f0` (main `f13ea014` + Phase 1 `0d4eb16f`) pushed to `origin/main`; the pre-push hook passed 1,575 tests. Pages deployment `c8f1c55a-61b1-43ed-8606-450697837c01` is Production (source `7ac6f8f`, site base `d2a820dd`). Rollback: `7888d033-9d35-4d63-bb47-f9cffd470ca4`. Live checks on `jgun-portfolio.pages.dev` and `studiomark.dev`: `/home/`, `/home/static.html` and `/home/main.js` return 200, and live `main.js` is byte-identical to `proto/merged/main.js`. Isolated test reruns under load hit scene-test timeouts (portalGeometry, privateFractureWeb, cadGate) that pass alone; load, not code. Still open: merged-page visual acceptance, real-device screen-reader test, 60 fps check.
