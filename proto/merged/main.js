@@ -4,6 +4,8 @@
 import * as THREE from './lib/three.module.js'
 import { createVideoScrubber, unlockVideos } from './video-scrubber.js'
 
+document.body.classList.add('enhanced')
+
 const $ = id => document.getElementById(id)
 const Q = new URLSearchParams(location.search)
 let stored = null; try { stored = localStorage.getItem('sm-theme') } catch (e) {}
@@ -66,7 +68,7 @@ $('plus').innerHTML = PLUS.map(([t, st, l, k]) => `<li><h3>${t}</h3><span class=
 const canvas = $('gl')
 let renderer
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', alpha: false }) } catch (e) { renderer = null }
-if (!renderer || !renderer.capabilities.isWebGL2) { $('bootT').style.display = 'none'; $('nogl').style.display = 'block'; throw new Error('WebGL2 unavailable') }
+if (!renderer || !renderer.capabilities.isWebGL2) { document.body.classList.add('fallback-mode'); throw new Error('WebGL2 unavailable') }
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace
 renderer.toneMapping = THREE.NoToneMapping
 
@@ -860,7 +862,7 @@ async function setImage(i) {
 let imgFade = 1
 function startFall(k, src) {
   if (fall.active || pS > 4.5) return
-  fall.active = true; fall.k = k; fall.u = 0; fall.t = RM ? 1 : 0; fall.dir = 1; diveSrc = src || null
+  fall.active = true; fall.k = k; fall.u = 0; fall.t = RM ? 1 : 0; fall.dir = 1; diveSrc = src || document.querySelector(`[data-fall="${k}"]`)
   // the console gets the beat and angle the dive started from, but only when it starts inside the Chapter 04 beats; from any other stage it opens on beat 0 at the hero angle
   if (k === 4) { c4Dive = pS > 3.5 && c4Now.vis ? { beat: c4Now.beat, deg: c4Now.deg, in: true } : { beat: 0, deg: c4Beats[0].o.heroDeg || 0, in: false }; loadConsole() }
   const f = fall.from; f.pos.copy(cp.pos); f.quat.copy(cp.quat); f.fov = cp.fov; f.sh = cp.sh; f.shY = cp.shY
@@ -903,12 +905,13 @@ let pd = null
 canvas.addEventListener('pointerdown', e => { pd = { t: performance.now(), x: e.clientX, y: e.clientY } })
 canvas.addEventListener('pointerup', e => { if (pd && performance.now() - pd.t < 320 && Math.hypot(e.clientX - pd.x, e.clientY - pd.y) < 8 && hover >= 0 && !fall.active) startFall(hover + 1); pd = null })
 addEventListener('keydown', e => {
+  if (e.key === 'Tab' && fall.active && $('proj').getAttribute('aria-hidden') === 'false') { const items = [...$('proj').querySelectorAll('a[href]:not([hidden]), button:not([disabled])')]; if (e.shiftKey && (document.activeElement === items[0] || document.activeElement === $('pjT'))) { e.preventDefault(); items.at(-1).focus() } else if (!e.shiftKey && document.activeElement === items.at(-1)) { e.preventDefault(); items[0].focus() } }
   if (e.key === 'Escape') climbOut()
   else if (fall.active) { if (!consoleOpen()) { if (e.key === 'ArrowRight') setImage(fall.img + 1); if (e.key === 'ArrowLeft') setImage(fall.img - 1) } }
   else if (e.key === 'Enter' && document.activeElement === document.body) { const k = Math.round(pS); if (k >= 1 && k <= 4) startFall(k) }
   else if (e.key >= '1' && e.key <= '4') scrollTo({ top: (p2u(+e.key) + EXTRA) * SEC, behavior: RM ? 'auto' : 'smooth' })
 })
-document.querySelectorAll('a[href^="#"]:not(#pjA)').forEach(a => a.addEventListener('click', e => { if (fall.active) { e.preventDefault(); return } const el = document.querySelector(a.getAttribute('href')); if (el) { e.preventDefault(); scrollTo({ top: el.offsetTop, behavior: RM ? 'auto' : 'smooth' }) } }))
+document.querySelectorAll('a[href^="#"]:not(#pjA)').forEach(a => a.addEventListener('click', e => { if (fall.active) e.preventDefault() }))
 if (FREEZE && (VIEW === 'fall' || VIEW === 'project')) addEventListener('load', () => { journey(pFixed, 1, cp); startFall(pFixed); fall.u = VIEW === 'project' ? 1 : Q.has('f') ? clamp(parseFloat(Q.get('f'))) : .5; fall.t = Q.has('tt') ? clamp(parseFloat(Q.get('tt'))) : 1; fall.dir = 0 })
 
 /* ───────────── sound: all of it synthesised, silent until asked ───────────── */
@@ -954,7 +957,9 @@ $('snd').addEventListener('click', () => sfx.toggle())
 
 /* ───────────── frame ───────────── */
 const panels = [...document.querySelectorAll('.panel')], veil = $('veil')
-if (matchMedia('(pointer: coarse)').matches) { $('hintA').textContent = 'The lens renders what the sheet draws'; $('pjX').textContent = 'Climb back out' }
+if (matchMedia('(pointer: coarse)').matches) { $('hintA').textContent = 'Use the shaded view control to compare'; $('pjX').textContent = 'Climb back out' }
+let revealExpanded = false
+$('reveal').addEventListener('click', () => { revealExpanded = !revealExpanded; for (const button of [$('reveal'), reticleInk.querySelector('.hero-actions button')]) { button.setAttribute('aria-pressed', String(revealExpanded)); button.textContent = revealExpanded ? 'Reduce shaded view' : 'Expand shaded view' } })
 const heroInk = $('heroInk')
 const reticleInk = heroInk.firstElementChild.cloneNode(true)
 reticleInk.classList.add('hero-ink-inside')
@@ -969,6 +974,7 @@ const ld = $('ld'), ldc = $('ldc'), ldb = $('ldb'), ldt = $('ldt'), lenstag = $(
 tags.forEach((t, i) => { const s = STAGES[i]; t.textContent = `STAGE ${i + 1}  ·  ${s.Zs} / ${s.Zp} / ${ZR} T` })
 const ch4Spec = document.querySelector('.proj-p[data-i="4"] .spec'); let specOff = null, specKey = ''
 document.querySelector('.proj-p[data-i="3"] .spec')?.classList.add('off')   // Chapter 03 (armament): no gearbox row (Mark 2026-11-21)
+let pendingPanelFocus = null
 let warm = 2, last = performance.now(), T = FREEZE ? T0 : 0, first = true, emaMs = 16.7, slow = 0, fastN = 0, frames = 0, fpsT = last, tbKey = '', rollI = -1, landed = false
 window.__s = { fps: 0, ms: 0, scale: 1 }
 const dwg = $('dwg')
@@ -1055,7 +1061,7 @@ function frame(now) {
       if (fall.u > 0) fall.u = clamp(fall.u - dt / (RM ? .5 : 2.0))
       else {
         fall.t = RM ? 0 : clamp(fall.t - dt / (TEAR_S * .45))
-        if (fall.t <= 0) { fall.active = false; landed = false; stopPlateVid(); document.body.classList.remove('locked'); if (consoleShown) closedConsole() }
+        if (fall.t <= 0) { fall.active = false; landed = false; stopPlateVid(); document.body.classList.remove('locked'); if (consoleShown) closedConsole(); else { document.querySelector('main').inert = false; document.querySelector('header.top').inert = false; $('snd').inert = false; $('proj').setAttribute('aria-hidden', 'true'); pendingPanelFocus = diveSrc } }
       }
     }
   }
@@ -1097,7 +1103,7 @@ function frame(now) {
   // lens
   if (!FREEZE && !ptr.auto && tnow - ptr.last > 7 && !ptr.down) ptr.auto = true
   let lx = ptr.x, ly = ptr.y
-  const baseR = clamp(Math.min(W, H) * .2, 96, 250) * (ptr.down ? 1.55 : 1) * (1 + Math.min(Math.abs(pV), 2) * .12)
+  const baseR = clamp(Math.min(W, H) * .2, 96, 250) * (ptr.down || revealExpanded ? 1.55 : 1) * (1 + Math.min(Math.abs(pV), 2) * .12)
   if (ptr.auto || mobile) {
     const f = scr[clamp(Math.round(pS) - 1, 0, 3)], hero = pS < .5
     const bx = c4 > .5 ? ccx : arm > .5 ? acx : hero ? scr[0].cx : f.cx, by = c4 > .5 ? ccy - H * .03 : arm > .5 ? acy - H * .03 : hero ? scr[0].cy + H * .04 : f.cy
@@ -1172,6 +1178,7 @@ function frame(now) {
       if (mobile && op > vOp) { vOp = op; const c = [...el.children].find(k => k.offsetHeight); if (c) vTop = c.getBoundingClientRect().top } }
     else if (layer._on) { layer._on = false; layer.classList.remove('on'); layer.style.opacity = 0 }
   })
+  if (pendingPanelFocus && pendingPanelFocus.closest('.panel')?.classList.contains('on')) { pendingPanelFocus.focus({ preventScroll: true }); pendingPanelFocus = null }
   if (mobile) {   // phone: the paper veil starts where the text starts and is only there while text is
     if (vOp > .004) textTop += (vTop - textTop) * K(10)
     veil.style.height = Math.max(0, H - textTop + 96).toFixed(0) + 'px'; veil.style.opacity = Math.min(1, vOp * 1.6).toFixed(2)
@@ -1202,7 +1209,9 @@ function frame(now) {
   $('proj').style.transform = `translate3d(${(par * ptr.snx * -19.2).toFixed(1)}px,${(par * ptr.sny * -10.8).toFixed(1)}px,0)`
   const plateOff = fall.k === 4 && consoleOk !== false && !(FREEZE && VIEW === 'project')   // a stage-4 dive lands on the console, not the plate, unless the console failed to load; the frozen project view keeps the plate
   $('proj').style.opacity = fall.active && !plateOff ? sstep(.9, 1, fall.u).toFixed(3) : 0
+  const panelOpen = fall.active && fall.u > .88 && !plateOff && fall.dir > 0
   $('proj').classList.toggle('on', fall.active && fall.u > .88 && !plateOff)
+  if (panelOpen && $('proj').getAttribute('aria-hidden') === 'true') { $('proj').setAttribute('aria-hidden', 'false'); document.querySelector('main').inert = true; document.querySelector('header.top').inert = true; $('snd').inert = true; $('pjT').focus({ preventScroll: true }) }
   const dOp = fall.active ? sstep(.12, .3, fall.u) * (1 - sstep(.8, .92, fall.u)) : 0
   $('depth').style.opacity = dOp.toFixed(2)
   if (dOp > 0) $('depN').textContent = Math.max(0, fall.from.pos.y - camera.position.y).toFixed(1).padStart(4, '0')
