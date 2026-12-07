@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T18:48:41.912Z",
+  "title": "Design System: StudioMark Homepage",
+  "extensions": {
+    "colorMeta": {
+      "drafting-paper": {
+        "role": "neutral",
+        "displayName": "Drafting Paper",
+        "canonical": "oklch(95.9% 0.010 87)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#262523",
+          "#43423e",
+          "#63615b",
+          "#85827c",
+          "#a7a5a0",
+          "#cac9c6",
+          "#efeeed"
+        ]
+      },
+      "graphite-ink": {
+        "role": "neutral",
+        "displayName": "Graphite Ink",
+        "canonical": "oklch(20.7% 0.012 254)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232527",
+          "#3f4246",
+          "#5d6268",
+          "#7e8389",
+          "#a2a5aa",
+          "#c7c9cc",
+          "#edeef0"
+        ]
+      },
+      "drafting-blue": {
+        "role": "secondary",
+        "displayName": "Drafting Blue",
+        "canonical": "oklch(42.3% 0.111 255)",
+        "tonalRamp": [
+          "#040b17",
+          "#15263b",
+          "#24436a",
+          "#32629e",
+          "#5384c3",
+          "#84a8d5",
+          "#b6cbe7",
+          "#e2f0ff"
+        ]
+      },
+      "signal-orange": {
+        "role": "primary",
+        "displayName": "Signal Orange",
+        "canonical": "oklch(69.0% 0.172 41)",
+        "tonalRamp": [
+          "#190400",
+          "#401705",
+          "#732400",
+          "#aa3100",
+          "#d2571e",
+          "#e48b68",
+          "#f2bba6",
+          "#ffe6d9"
+        ]
+      },
+      "title-block-rust": {
+        "role": "primary",
+        "displayName": "Title-Block Rust",
+        "canonical": "oklch(52.8% 0.158 39)",
+        "tonalRamp": [
+          "#180501",
+          "#3e180a",
+          "#702709",
+          "#a63700",
+          "#cd5b31",
+          "#e08c6f",
+          "#efbcaa",
+          "#ffe6db"
+        ]
+      },
+      "night-sheet": {
+        "role": "neutral",
+        "displayName": "Night Sheet",
+        "canonical": "oklch(24.7% 0.051 250)",
+        "tonalRamp": [
+          "#070c10",
+          "#1e262f",
+          "#344454",
+          "#4c647d",
+          "#6c85a0",
+          "#95a7bb",
+          "#bfcad7",
+          "#e8eff7"
+        ]
+      },
+      "bone-ink": {
+        "role": "neutral",
+        "displayName": "Bone Ink",
+        "canonical": "oklch(91.9% 0.014 88)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262522",
+          "#44423c",
+          "#646158",
+          "#868279",
+          "#a7a59e",
+          "#cac9c5",
+          "#efeeec"
+        ]
+      },
+      "fog-muted": {
+        "role": "neutral",
+        "displayName": "Fog Muted",
+        "canonical": "oklch(76.6% 0.024 254)",
+        "tonalRamp": [
+          "#090b0e",
+          "#22252a",
+          "#3c434b",
+          "#58626e",
+          "#798390",
+          "#9ea6af",
+          "#c5cacf",
+          "#eceff2"
+        ]
+      },
+      "studio-navy": {
+        "role": "neutral",
+        "displayName": "Studio Navy",
+        "canonical": "oklch(19.6% 0.029 251)",
+        "tonalRamp": [
+          "#090b0e",
+          "#21262b",
+          "#3a434d",
+          "#566371",
+          "#768493",
+          "#9ca6b2",
+          "#c4cad1",
+          "#ebeff3"
+        ]
+      },
+      "void": {
+        "role": "neutral",
+        "displayName": "Void",
+        "canonical": "oklch(12.7% 0.009 253)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242527",
+          "#404245",
+          "#5e6266",
+          "#7f8388",
+          "#a2a5a9",
+          "#c7c9cb",
+          "#edeef0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero line and open-panel headline; balanced wrap, optional 300-weight thin span."
+      },
+      "display-numeral": {
+        "displayName": "Display Numeral",
+        "purpose": "Outlined project numbers: transparent fill, 1.5px stroke."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section and project titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Heads in the ruled 'plus' list."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Panel paragraphs, 42-44ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Every annotation: nav, hints, leaders, title block. Uppercase, tabular numerals."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "STUDIOMARK signature only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "state-ring",
+        "value": "0 0 0 3px rgba(240,112,58,.25)",
+        "purpose": "Active sound toggle dot only. Not a depth token; the DOM casts no shadows."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-house",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Default easing: nav underline wipe, button gap and arrow."
+      },
+      {
+        "name": "underline-wipe",
+        "value": "transform .5s cubic-bezier(.16,1,.3,1)",
+        "purpose": "Nav link underline scales in from the left."
+      },
+      {
+        "name": "cta-gap",
+        "value": "gap .4s cubic-bezier(.16,1,.3,1), padding .4s cubic-bezier(.16,1,.3,1)",
+        "purpose": "Primary button widens its arrow gap 14px to 24px on hover."
+      },
+      {
+        "name": "boot-fade",
+        "value": "opacity .8s .1s",
+        "purpose": "Paper boot screen fades out once the scene is ready."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "820px"
+      },
+      {
+        "name": "fallback",
+        "value": "280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Outline Action",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Hero actions; ink-filled when pressed.",
+      "html": "<div class=\"ds-row\"><a class=\"ds-btn-outline\" href=\"#\">VIEW WORK</a><button class=\"ds-btn-outline\" aria-pressed=\"true\">Expand shaded view</button></div>",
+      "css": ".ds-row{display:flex;gap:10px;padding:16px;background:#f4f1ea}.ds-btn-outline{min-height:44px;display:inline-flex;align-items:center;padding:10px 15px;border:1px solid #14181d;color:#14181d;background:none;font:400 11px \"JetBrains Mono\",ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;text-decoration:none;cursor:pointer}.ds-btn-outline[aria-pressed=true]{background:#14181d;color:#f4f1ea}.ds-btn-outline:hover{background:#14181d;color:#f4f1ea}.ds-btn-outline:focus-visible{outline:2px solid #f0703a;outline-offset:3px}"
+    },
+    {
+      "name": "Project CTA",
+      "kind": "button",
+      "refersTo": "button-cta",
+      "description": "The single next action in the project view.",
+      "html": "<div class=\"ds-dark\"><a class=\"ds-btn-cta\" href=\"#\">Open the teardown <i>&#8594;</i></a> <a class=\"ds-btn-ghost\" href=\"#\">Stills</a></div>",
+      "css": ".ds-dark{padding:20px;background:#0b1622;display:flex;gap:12px;align-items:center}.ds-btn-cta{display:inline-flex;gap:14px;align-items:center;background:#f0703a;color:#05070a;padding:14px 20px;text-decoration:none;font:600 12px \"Space Grotesk\",system-ui,sans-serif;transition:gap .4s cubic-bezier(.16,1,.3,1)}.ds-btn-cta i{font-style:normal}.ds-btn-cta:hover{gap:24px}.ds-btn-cta:focus-visible{outline:2px solid #f0703a;outline-offset:3px}.ds-btn-ghost{border:1px solid rgba(232,228,218,.4);padding:13px 18px;color:#e8e4da;text-decoration:none;font:400 12px \"Space Grotesk\",system-ui,sans-serif}.ds-btn-ghost:hover{background:#e8e4da;color:#05070a}.ds-btn-ghost:focus-visible{outline:2px solid #f0703a;outline-offset:3px}"
+    },
+    {
+      "name": "Pill",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "Square mono toggle; inverts when pressed.",
+      "html": "<div class=\"ds-pills\"><button class=\"ds-pill\" aria-pressed=\"true\"><span>Line + lens</span></button><button class=\"ds-pill\" aria-pressed=\"false\"><span>Shaded</span></button></div>",
+      "css": ".ds-pills{display:flex;gap:8px;padding:16px;background:#0c2238}.ds-pill{background:none;border:1px solid #e8e4da;color:#e8e4da;font:400 11px \"JetBrains Mono\",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:7px 12px;cursor:pointer}.ds-pill span{opacity:.72}.ds-pill[aria-pressed=true]{background:#e8e4da;color:#05070a}.ds-pill[aria-pressed=true] span{opacity:1}.ds-pill:focus-visible{outline:2px solid #f0703a;outline-offset:3px}"
+    },
+    {
+      "name": "Top Navigation",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Michroma wordmark, mono links with an underline wipe, bordered theme toggle.",
+      "html": "<header class=\"ds-top\"><a class=\"ds-sig\" href=\"#\">STUDIOMARK</a><nav class=\"ds-nav\"><a href=\"#\">WORK</a><a href=\"#\">SYSTEMS</a><a href=\"#\">CONTACT</a><button class=\"ds-theme\">DARK</button></nav></header>",
+      "css": ".ds-top{display:flex;justify-content:space-between;align-items:center;height:54px;padding:0 20px;background:#f4f1ea;color:#14181d;border:1px solid rgba(20,24,29,.55)}.ds-sig{font:400 13px Michroma,sans-serif;letter-spacing:.24em;text-decoration:none;color:inherit}.ds-nav{display:flex;gap:28px;align-items:center;font:400 11px \"JetBrains Mono\",ui-monospace,monospace;letter-spacing:.09em}.ds-nav a{position:relative;padding:6px 0;text-decoration:none;color:inherit}.ds-nav a::after{content:\"\";position:absolute;left:0;right:0;bottom:2px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .5s cubic-bezier(.16,1,.3,1)}.ds-nav a:hover::after,.ds-nav a:focus-visible::after{transform:scaleX(1)}.ds-nav a:focus-visible,.ds-theme:focus-visible{outline:2px solid #f0703a;outline-offset:3px}.ds-theme{background:none;border:1px solid currentColor;color:inherit;font:inherit;letter-spacing:inherit;padding:5px 10px;cursor:pointer}"
+    },
+    {
+      "name": "Title Block",
+      "kind": "custom",
+      "refersTo": "title-block-cell",
+      "description": "Drawing title block fixed bottom-right; live values per scroll beat.",
+      "html": "<div class=\"ds-tb\"><div><small>NAME</small><b>MARK HINTZ</b></div><div><small>SHEET</small><b>01 / 08</b></div><div><small>VIEW</small><b>EXPLODED STACK</b></div><div><small>GEOMETRY</small><b>DRAWN IN CODE</b></div><div><small>GEAR RATIO</small><b>275 : 1</b></div><div><small>MODE</small><b class=\"ds-hot\">LINE + LENS</b></div></div>",
+      "css": ".ds-tb{display:inline-grid;grid-template-columns:auto auto auto;background:#f4f1ea;border:1px solid #14181d;color:#14181d;font:400 11px \"JetBrains Mono\",ui-monospace,monospace;letter-spacing:.09em;font-variant-numeric:tabular-nums}.ds-tb div{padding:6px 12px 7px;min-width:92px;border-right:1px solid #14181d;border-top:1px solid #14181d}.ds-tb div:nth-child(-n+3){border-top:0}.ds-tb div:nth-child(3n){border-right:0}.ds-tb small{display:block;font-size:8px;opacity:.55;letter-spacing:.14em}.ds-tb b{font-weight:500}.ds-hot{color:#b3410f}"
+    },
+    {
+      "name": "Sound Toggle",
+      "kind": "button",
+      "refersTo": "sound-toggle",
+      "description": "Paper chip with a state dot; orange ring when on.",
+      "html": "<button class=\"ds-snd\" aria-pressed=\"true\">SOUND ON</button>",
+      "css": ".ds-snd{display:inline-flex;gap:10px;align-items:center;background:#f4f1ea;border:1px solid #14181d;color:#14181d;padding:9px 14px;font:400 11px \"JetBrains Mono\",ui-monospace,monospace;letter-spacing:.09em;cursor:pointer}.ds-snd::before{content:\"\";width:8px;height:8px;border-radius:50%;border:1px solid #14181d}.ds-snd[aria-pressed=true]::before{background:#f0703a;border-color:#f0703a;box-shadow:0 0 0 3px rgba(240,112,58,.25)}.ds-snd:hover{background:#14181d;color:#f4f1ea}.ds-snd:hover::before{border-color:#f4f1ea}.ds-snd:focus-visible{outline:2px solid #f0703a;outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Live Drawing Sheet",
+    "overview": "The page is an engineering print that wakes up. A cream drafting sheet, ruled with a thin frame and zone letters, carries blueprint linework of the real part. A lens follows the pointer and shows the same geometry as rendered metal. Scrolling lifts the model out of the drawing and drops into each project. The chrome is the drawing's own furniture: a title block in the corner, mono annotations and leader lines. It is not an app interface laid over a picture.\n\nDensity is low and the model leads. Type is big, tight and heavy at the top of each beat, then quiet: small mono captions and a short paragraph of body text. Header and annotation ink uses `mix-blend-mode: difference`, so one white layer reads correctly over both paper and metal. Light (paper) and dark (night sheet) are equal themes that the visitor toggles. Neither is a fallback.",
+    "keyCharacteristics": [
+      "A drafting sheet as the ground, with a 12 px ruled frame, zone letters and numbers.",
+      "Blueprint linework multiplied onto paper, inverted and screened on the dark sheet.",
+      "Heavy condensed Archivo display over Space Grotesk body, with JetBrains Mono for every annotation.",
+      "One hot accent (signal orange) for state and the single call to action.",
+      "Flat surfaces with hairline rules. Depth belongs to the 3D model and the lens alone."
+    ],
+    "rules": [
+      {
+        "name": "The One Hot Rule",
+        "body": "Signal orange marks state or the single next action. If two things on screen are orange and neither is active, one of them is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rust-for-Reading Rule",
+        "body": "Orange text on the paper sheet uses Title-Block Rust. Signal Orange on paper is a mark, not text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Drawing-Notes Rule",
+        "body": "Anything that annotates the model or the sheet (leaders, zone marks, title block, hints) is set in mono uppercase. Prose is never set in mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The Model-Owns-Depth Rule",
+        "body": "Interface surfaces never cast shadows. If something needs to feel raised, it belongs in the 3D scene, not the DOM.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the model and the drawing the largest thing on screen. Panels stay within `min(46vw, 760px)`.",
+      "Do set every annotation, metadata line and title-block value in JetBrains Mono uppercase with tabular numerals.",
+      "Do use Title-Block Rust for orange text on paper, and Signal Orange for marks, fills and dark-theme text.",
+      "Do keep chrome flat and square, with 1 px rules. A small radius (≤4 px) is allowed only on interactive controls.",
+      "Do give every control a 2 px orange focus outline at 3 px offset, and keep 44 px touch targets on hero actions.",
+      "Do keep text in the difference-blend chrome layer in pure white, so it inverts correctly over both paper and metal."
+    ],
+    "donts": [
+      "Don't add box shadows to DOM surfaces. Depth belongs to the 3D scene.",
+      "Don't add a second accent hue. Blue is for linework only, never for UI state.",
+      "Don't set prose in mono or annotations in the body face.",
+      "Don't let a text panel cover the model on desktop. On phones the paper veil carries the text instead."
+    ]
+  }
+}
