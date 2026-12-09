@@ -143,6 +143,11 @@ I ran `skill-find` with 6 plain-language probes. None returned the tool that wou
 - **`video-shotcraft/shot-polish/`** turns `notes/*.json` (issues → changes) into a `compare.template.html` page. It's a structured version of Mark's annotated-screenshot loop.
 - **`printing-press-retro`**, in skills-master/local, mines friction into systemic fixes. Its structure, not its CLI domain, fits this task.
 
+**Already checked (2026-12-09), no change to the top 5:**
+- MCPs (`mcporter list`): `blender` (Lab, :9877) and `blender-community` (:9876) are GUI co-working bridges (scene info, screenshots, code exec), with no collision or occlusion tool. This run was headless `blender -b`, so they wouldn't have helped. Use them only if the workflow adds a live-scene review step.
+- Parked servers (`disabled-servers.json`): nothing render- or video-relevant apart from `openmotion`.
+- `codebase-memory-mcp` / graphify: no index exists for `.scratch/dmr-30s-animatic`. An index of its ~30 generated scripts would have shown the repeated `classify()` and relative-path patterns (F-030, F-034), but the real fix is the build-script template, not search.
+
 **Probe queries to re-run after the registry fixes** (all 6 should return the right item in the top 3):
 1. "check that animated parts do not pass through each other in blender" → bx_audit / collision gate
 2. "keep video callout labels from overlapping moving parts" → the new occlusion gate
