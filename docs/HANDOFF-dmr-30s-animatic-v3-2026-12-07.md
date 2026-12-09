@@ -129,9 +129,67 @@ Report the CU spent, then **STOP**. The final render waits for Mark's go.
 
 Report paths, durations, CU spent and audit findings, then stop. No commits, no Astra and no deploy.
 
+## Phase D result (2026-12-08)
+
+Outputs:
+- `dmr-final-seg1.mp4`: 420 frames, 17.5 s.
+- `dmr-final-seg2.mp4`: 966 frames, 40.25 s.
+- `dmr-final-full.mp4`: 57.75 s.
+
+These were built from `animatic_v3b_1080.blend` (via `mk1080_final.py`), `final_post.py` and `masks_1080.py`. Colab cost 1.11 CU.
+
+## Phase E: Mark's review of the final (2026-12-08)
+
+Mark's screenshots are in `.scratch/dmr-30s-animatic/mark_notes_final1/`. The times are positions in the full 57.75 s film, so segment 2 starts at 0:17.5.
+
+1. **Carrier screws** (0:33, `1-…`): the two screws on top of the carrier must travel with the gas tube / op rod (piston) group, following his arrows to the piston head. At the moment they stay in the carrier. Reclassify them and re-check the bolt/carrier separation beat.
+2. **MUZZLE BRAKE label jitter** (`2-…`): the anchor dot rides a point on the brake's surface, so it bobs while the brake unscrews. Anchor it to the brake's rotation axis (projected centre), or to the translation only, so the dot and leader stay steady through the unscrew.
+3. **Fire control group / trigger assembly** (0:49, `3-…`): it passes through the walls of the upper and lower receivers. It must leave by a clear path. The realistic one is straight up out of the top of the lower, once the upper is out of the way.
+4. **Other lower internals** (0:51, `4-…` shows his annotated parts) also pass through the walls:
+   - **Selector:** the screw and end cap come out on the **camera side**, and the remaining selector body slides out the **far side**. Mark's annotation names the selector body, the selector cap and the selector screw. Keep the single SELECTOR label on the body unless separate labels place cleanly.
+   - **Mag release:** same idea. The button and the body exit on opposite sides, each by its real path.
+   - **Bolt catch** (lower priority): moves up toward the upper first to clear the lower, then out to either side.
+   - **When:** all of this happens only once the upper has pivoted or moved clear, so the path is open. Re-time the beat if needed.
+5. **Hard rule:**
+   - **Collisions:** run a BVH intersection check over every frame of every moving lower-internal part, the FCG and the carrier screws against the receivers. The result must be 0 intersecting frames, beyond the starting contact before a part breaks free.
+   - **Labels:** re-run the occlusion check (0 overlap).
+   - **Markings:** re-run the F-022 audit on any newly exposed faces.
+
+**Render.** Mark approved the final; these are corrections.
+- Render 3–4 local EEVEE stills of the new lower-internals beat (0 CU) and check them yourself. There's no gate here.
+- Then re-render **segment 2 only** at 1080p, with the same settings, on Colab. Segment 1 is unchanged.
+- Re-encode `dmr-final-seg2.mp4`, then re-join `dmr-final-full.mp4` with concat `-c copy`.
+- Keep the old outputs as `*-r1.mp4`.
+- Budget cap 1.5 CU.
+
+Report the paths, CU, the collision-check output and any length change, then stop. No commits.
+
+## Phase E result (2026-12-08) — approved by Mark 2026-12-09
+
+The film is finished. **Final: `.scratch/dmr-30s-animatic/dmr-final-full.mp4`**, 1451 frames, 60.46 s (seg1 420 f unchanged + seg2 1031 f).
+- Colab L4 cost 1.23 CU, of which 0.23 was lost when an ssh poll returned 255 and `render.sh` aborted (F-033). It was re-rendered as 2 jobs of about 515 frames with `v3e/render_tolerant.sh`. The balance is 596.18.
+- Collision check `v3e/collision_v3e_final.txt`: TOTAL 0 for the lower internals, FCG and carrier screws.
+  - Known and unfixed: the upper touches the cam pin, charging handle and rail at f1395–1397. The reassembly plays the approved teardown in reverse, and those same contacts occur at f630–748 in that teardown.
+- Occlusion check `occlusion_final_1080_e.txt`: 0. Labels that moved:
+  - SELECTOR: (−200, 30), from f1248.
+  - MAG RELEASE: (−50, 85).
+  - BOLT CATCH: (−120, 0).
+  - PIVOT PIN's allowed host set gains ppin/ppinc/ppinf.
+- F-022 is clean.
+- The previous outputs are kept as `dmr-final-seg2-r1.mp4` and `dmr-final-full-r1.mp4`.
+- Build chain: `v3e/mk_v3e.py` → `animatic_v3e.blend` → `mk1080_v3e.py`, then `final_post_e.py` and `masks_1080.py` (its output path is relative, F-034).
+
+**Next for this film:** nothing is required. Optional follow-ups:
+- Fix the upper contact in the teardown and the reassembly.
+- Fix the relative output path in `masks_1080.py`.
+- Place the film on the armament page (no ticket yet).
+- Astra review if Mark wants it.
+
+The workflow and skill extraction from this run has its own handoff: `docs/HANDOFF-video-workflow-design-2026-12-09.md`.
+
 ## Fused parts
 
-If a part needed for a motion is fused into another mesh, stop and report it. Mark says there's a repo for splitting stuck models, and the orchestrator will get its name. Don't hunt for it yourself.
+If a part needed for a motion is fused into another mesh, stop and report it. Mark says there's a repo for splitting stuck models; its name was never confirmed. No part was fused in v3–v3e.
 
 ## Rules (unchanged)
 
@@ -142,6 +200,14 @@ If a part needed for a motion is fused into another mesh, stop and report it. Ma
 - Delete nothing from v1 or v2.
 
 ## Paste prompt
+
+The film is done (Phase E result). Use this prompt only for an optional follow-up:
+
+```
+Read docs/HANDOFF-dmr-30s-animatic-v3-2026-12-07.md, section "Phase E result". The DMR film is final and approved. Optional follow-up only: fix the upper vs cam pin / charging handle / rail contact (teardown f630–748, reassembly f1395–1397) and make masks_1080.py write to an absolute .scratch path. Prove with the BVH collision check (TOTAL 0 including upper) and occlusion 0, local stills only, then STOP before any Colab spend.
+```
+
+Historical Phase A prompt (done):
 
 ```
 Read docs/HANDOFF-dmr-30s-animatic-v3-2026-12-07.md first, then the v2 files it lists. Phase A only: (1) 3–4 background-option stills (light bars hidden from the camera only, light kept and proven by luminance), each a hero frame plus a teardown frame at 1080p EEVEE with labels, plus one contact sheet; (2) animatic v3 teardown segment with the real upper release (no staged rear pin) and the barrel unit out → muzzle device off → gas block off, each labelled, previewed at 960×540 on Colab via colab-blender-render. Report paths, CU, the comp/brake evidence and the final-render CU estimate, then STOP. No finals, no commits.
