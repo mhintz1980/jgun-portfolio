@@ -1,0 +1,23 @@
+{
+  "own": [],
+  "link": [
+    "cad-scene-graph-rigging",
+    "webgl-telemetry-verifier",
+    "asset-and-bundle-hygiene",
+    "r3f-scroll-performance-guard",
+    "spatial-hotspot-a11y",
+    "glsl-transition-shader-pipeline"
+  ],
+  "suggest": [
+    "blender-agent-core",
+    "blender-image-to-3d",
+    "gsap-scrolltrigger",
+    "scroll-film-studio",
+    "animated-3d-video-sites",
+    "build-threejs-scroll-worlds"
+  ],
+  "targets": [
+    ".claude/skills",
+    ".agents/skills"
+  ]
+}
