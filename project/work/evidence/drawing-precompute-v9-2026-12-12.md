@@ -81,9 +81,21 @@ contract — exit 0. Run once before and once after removing the test guard.
   `.scratch/check-v9-final.log`. v8↔v9 diff: `.scratch/diff-precompute-v8-v9.mjs`.
 - Probes: `.scratch/verify-v9-fastpath.mjs`, `.scratch/probe-sheet-load.mjs`.
 
+## Deployment
+
+Deployed 2026-12-12 as Cloudflare Pages production `062d15aa-b64a-456d-982a-21caca586f91`
+(`https://062d15aa.jgun-portfolio.pages.dev`, production branch `main`, source `d45c8091`) after Mark
+reviewed the local `:5173` build and said "Looks good" / "go ahead and deploy it". The upload ran
+through `scripts/deploy-studiomark.ps1 -SkipSync` (typecheck, 137 files / 1,597 tests with
+`--maxWorkers=1`, production build, launch gate: 176 files, 101.71 MB, zero M249, zero armament 3D,
+all ≤ 24 MiB). Live verification: `www.studiomark.dev/torque-wrench/` returns 200 with
+`assets/torque-wrench-CGgbD1wZ.js`; the evidence endpoint returns `cacheVersion: 9`,
+`status: "verified"`; the served container is byte-identical to the committed asset
+(SHA-256 `54e9af31…`); `/home/` and `/quiet-machine/` return 200. Rollback target is
+`c8f1c55a-61b1-43ed-8606-450697837c01` (source `7ac6f8f`).
+
 ## Not claimed
 
-Deployment is not authorized; publication is the owner's decision after this rebuild. The visual
-pass, the evidence-panel timing and the part-number purge are still awaiting owner visual acceptance.
 Sustained 60 fps, real phone behaviour and the narrow/phone Inspection cascade framing remain
-unverified, as recorded in the preceding handoff.
+unverified, as recorded in the preceding handoff, and the deferred JG-040 HUD/navigation work is not
+part of this release.
