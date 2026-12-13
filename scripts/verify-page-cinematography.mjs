@@ -1440,14 +1440,18 @@ export function shatterPhysicalGates(samples, shot, sources) {
           (1 - f.delay),
       ),
     )
-    const u = e * e * (3 - 2 * e),
-      fallU = Math.max(0, Math.min(1, (e - 0.76) / 0.24))
-    const position = new Vector3(
-      f.center[0] + d.vx * u * 0.95,
-      f.center[1] + d.vy * u * 0.95 - 0.055 * e * e,
-      0.00002 + d.apex * Math.sin(Math.PI * e) - 0.035 * e * e - 0.18 * fallU * fallU * (3 - 2 * fallU),
-    )
-    const q = new Quaternion().setFromEuler(new Euler(...f.spin.map((x) => x * u), 'XYZ'))
+    // Shockwave drive, identical to privateSheetRuntime's shard motion.
+    const smooth = e * e * (3 - 2 * e)
+    const shock = 1 - Math.pow(1 - smooth, 2.2)
+    const surgeU = Math.max(0, Math.min(1, (e - 0.48) / 0.52))
+    const surge = surgeU * surgeU * (3 - 2 * surgeU)
+    const postU = Math.max(0, Math.min(1, (t - intro.INTRO_PHASES.fractureEnd) / (1 - intro.INTRO_PHASES.fractureEnd)))
+    const post = postU * postU * (3 - 2 * postU)
+    const radialDrive = shock + 1.35 * surge + 1.15 * post
+    const lift = d.apex * (shock + 0.95 * surge + 0.85 * post)
+    const position = new Vector3(f.center[0] + d.vx * radialDrive, f.center[1] + d.vy * radialDrive, 0.00002 + lift)
+    const spinDrive = shock + 0.85 * surge + 0.65 * post
+    const q = new Quaternion().setFromEuler(new Euler(...f.spin.map((x) => x * spinDrive), 'XYZ'))
     return frame.multiply(new Matrix4().compose(position, q, new Vector3(1, 1, 1))).toArray()
   }
   for (let j = 0; j < samples.length; j++) {

@@ -144,10 +144,58 @@ float fbm(vec2 p) {
   return s;
 }`
 
+/**
+ * Breakthrough Shockwave Blast Wave:
+ * Erupts out of the torn breakthrough contour at fractureStart (t = .84 / p = .42),
+ * is caught mid-expansion at the start of the 360° bullet-time orbit (p = .43, uFracture ~ .49),
+ * hangs suspended with the debris field while the camera orbits 360°, and accelerates
+ * rapidly outward past the camera as bullet-time ends (p = .452 -> .46).
+ */
+const SHOCKWAVE_GLSL = /* glsl */ `
+uniform vec2 uShockCenter;
+float shockwaveProgress(float fracture, float waveTime) {
+  float post = smoothstep(0.0, 0.42, waveTime);
+  return clamp(fracture + post * 0.95, 0.0, 1.95);
+}
+vec3 evaluateSurfaceShockwave(vec2 p, float fracture, float waveTime, out float rippleZ) {
+  rippleZ = 0.0;
+  if (fracture <= 0.001) return vec3(0.0);
+  float prog = shockwaveProgress(fracture, waveTime);
+  vec2 d = (p - uShockCenter) * vec2(1.0, 1.28);
+  float r = length(d);
+  float angle = atan(d.y, d.x);
+  float azMod = 1.0 + 0.045 * sin(angle * 3.0 - 0.6) + 0.025 * cos(angle * 5.0 + 1.1);
+  float rEff = r * azMod;
+  // Primary blast front: at fracture = 0.49 (orbit start), radius is ~0.34 m (caught right outside the hole);
+  // across the 360° bullet-time orbit (fracture 0.49 -> 0.81), creeps from 0.34 m to 0.48 m;
+  // after bullet-time ends, blasts out past 1.15 m.
+  float rFront1 = 0.13 + 0.43 * prog + 0.28 * prog * prog;
+  float rFront2 = 0.08 + 0.29 * prog + 0.18 * prog * prog;
+  float rFront3 = 0.04 + 0.18 * prog + 0.11 * prog * prog;
+  float w1 = 0.024 + 0.016 * prog;
+  float w2 = 0.016 + 0.012 * prog;
+  float w3 = 0.012 + 0.009 * prog;
+  float d1 = (rEff - rFront1) / w1;
+  float d2 = (rEff - rFront2) / w2;
+  float d3 = (rEff - rFront3) / w3;
+  float ring1 = exp(-d1 * d1);
+  float ring2 = exp(-d2 * d2) * 0.72;
+  float ring3 = exp(-d3 * d3) * 0.45;
+  float wake = exp(-max(0.0, rFront1 - rEff) * 6.0) * step(rEff, rFront1) * 0.34;
+  float env = smoothstep(0.0, 0.06, fracture) * (1.0 - smoothstep(1.35, 1.92, prog));
+  // Physical pressure wave vertical ripple on the vellum stock:
+  rippleZ = (ring1 * sin(d1 * 2.4) * 0.0095 + ring2 * cos(d2 * 2.1) * 0.005) * env;
+  float core = pow(ring1, 2.0) + 0.65 * pow(ring2, 2.2) + 0.4 * pow(ring3, 2.4);
+  vec3 col = mix(vec3(0.08, 0.48, 1.0), vec3(0.76, 0.96, 1.0), clamp(core, 0.0, 1.0));
+  return col * (ring1 * 1.45 + ring2 * 0.92 + ring3 * 0.55 + wake) * env;
+}
+`
+
 const planeVertex = /* glsl */ `
 ${WAVE_GLSL}
+${SHOCKWAVE_GLSL}
 uniform float uDisplace;
-uniform float uFragment; uniform float uFracture;
+uniform float uFragment; uniform float uFracture; uniform float uWaveTime;
 uniform vec2 uFragmentCenter;
 varying vec2 vPlane;
 varying float vFront;
@@ -159,7 +207,9 @@ void main() {
   vec3 p = position;
   // Departing pieces develop a bevel-thick edge; intact drafting stays flat.
   p.z *= 1.0 + uFragment * smoothstep(0.0, .15, uFracture) * 4.0;
-  p.z += paperDisplacement(vPlane) * uDisplace;
+  float rippleZ = 0.0;
+  evaluateSurfaceShockwave(vPlane, uFracture, uWaveTime, rippleZ);
+  p.z += (paperDisplacement(vPlane) + rippleZ * (1.0 - uFragment)) * uDisplace;
   vFacetNormal = normalize(normalMatrix * normal);
   vViewDirection = -(modelViewMatrix * vec4(p, 1.0)).xyz;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
@@ -175,9 +225,11 @@ ${WAVE_GLSL}
 ${NOISE_GLSL}
 ${CRACK_APERTURE_GLSL}
 ${PORTAL_PROFILE_GLSL}
+${SHOCKWAVE_GLSL}
 uniform sampler2D uGrain;
 uniform sampler2D uFragmentPrint;
 uniform float uFragment; uniform float uFracture; uniform float uFragmentInk;
+uniform float uWaveTime;
 uniform vec3 uPaper; uniform vec3 uGrid;
 uniform vec4 uFrame; uniform vec2 uSheetHalf;
 uniform vec3 uKey; uniform vec3 uLamp;
@@ -273,6 +325,10 @@ void main() {
   // Restrict blue spill to the torn lip; never backlight the entire profile.
   float underlight = portalRim(p) * uPortalLight;
   c += vec3(0.475, 0.812, 1.0) * underlight * (vFront < -0.5 ? 0.06 : 0.018);
+  // Breakthrough shockwave pressure ring across the vellum stock & grazing shard edges:
+  float shockRipple = 0.0;
+  vec3 shockGlow = evaluateSurfaceShockwave(p, uFracture, uWaveTime, shockRipple);
+  c += shockGlow * (uFragment > 0.5 ? 0.42 : 0.95);
   gl_FragColor = vec4(c * uContrast, 1.0);
 }`
 
@@ -465,6 +521,8 @@ export function createPrivateSheetRuntime(
     decorate('uFrame', new Vector4(SHEET_ZONES.frame.x, SHEET_ZONES.frame.y, SHEET_ZONES.frame.w, SHEET_ZONES.frame.h))
     decorate('uSheetHalf', new Vector2(SHEET_WIDTH / 2, SHEET_HEIGHT / 2))
     decorate('uKey', new Vector3(-0.16, 0.2, 0.62))
+    // Shockwave origin: the torn contour's centre in the sheet frame.
+    decorate('uShockCenter', new Vector2(layout.primaryCenter.x, layout.primaryCenter.y))
     for (const [key, value] of Object.entries({
       uContrast: 1,
       uMode: 0,
@@ -1006,19 +1064,26 @@ export function createPrivateSheetRuntime(
                 )
           // Pressure lifts each shard before gravity takes it into the opening.
           // A smooth launch has no infinite derivative at the crack boundary.
-          const flight = event * event * (3 - 2 * event)
-          // Keep the tear suspended through the full orbit. Owner 2026-10-22: a dome, not a flat sheet — each shard's
-          // apex and lateral throw come from its distance to the profile centre (see shardDome.ts).
+          // Shockwave blast impulse: fast initial detachment with zero slope at event = 0,
+          // then a post-bullet-time surge as the subject clock returns to normal speed.
+          const smooth = event * event * (3 - 2 * event)
+          const shock = 1 - Math.pow(1 - smooth, 2.2)
+          const surgeU = Math.max(0, Math.min(1, (event - 0.48) / 0.52))
+          const surge = surgeU * surgeU * (3 - 2 * surgeU)
+          const postU =
+            proof || reducedMotion
+              ? 0
+              : Math.max(0, Math.min(1, (intro.t - INTRO_PHASES.fractureEnd) / (1 - INTRO_PHASES.fractureEnd)))
+          const post = postU * postU * (3 - 2 * postU)
+          // Owner 2026-10-22: a dome, not a flat sheet — apex and lateral throw come from the
+          // shard's distance to the profile centre (see shardDome.ts). The three drive terms let
+          // the vanguard race past the camera orbit without falling back onto the drawing.
+          const radialDrive = shock + 1.35 * surge + 1.15 * post
           const dome = shardDome[i]
-          const lift = dome.apex * Math.sin(Math.PI * event)
-          const fallU = Math.max(0, Math.min(1, (event - 0.76) / 0.24))
-          const fall = fallU * fallU * (3 - 2 * fallU)
-          mesh.position.set(
-            f.center.x + dome.vx * flight * 0.95,
-            f.center.y + dome.vy * flight * 0.95 - 0.055 * event * event,
-            0.00002 + lift - 0.035 * event * event - 0.18 * fall,
-          )
-          mesh.rotation.set(f.spin.x * flight, f.spin.y * flight, f.spin.z * flight)
+          const lift = dome.apex * (shock + 0.95 * surge + 0.85 * post)
+          mesh.position.set(f.center.x + dome.vx * radialDrive, f.center.y + dome.vy * radialDrive, 0.00002 + lift)
+          const spinDrive = shock + 0.85 * surge + 0.65 * post
+          mesh.rotation.set(f.spin.x * spinDrive, f.spin.y * spinDrive, f.spin.z * spinDrive)
           mesh.visible = stockVisible
           // Intact stock is an opaque barrier even where the coarse CAD envelope crosses
           // its flex mesh. Once a piece separates it resumes ordinary 3D depth testing.

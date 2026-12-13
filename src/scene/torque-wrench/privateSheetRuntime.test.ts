@@ -255,7 +255,7 @@ describe('private sheet explicit frame application', () => {
       )
       expect(snapshots.get(t)!.position.every(Number.isFinite)).toBe(true)
       if (event === 0) expect(snapshots.get(t)!.position).toEqual([fragment.center.x, fragment.center.y, 0.00002])
-      if (event === 1) expect(snapshots.get(t)!.position[2]).toBeLessThan(-0.12)
+      if (event === 1) expect(snapshots.get(t)!.position[2]).toBeGreaterThan(0.35)
     }
     for (const t of [...checkpoints].reverse().concat([0.865, 0.7, 0.9, 0.851])) {
       runtime.apply(frame(t), f.context, viewport)
