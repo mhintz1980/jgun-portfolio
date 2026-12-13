@@ -102,6 +102,13 @@ vault `06-AI-Agents/plan-tooling-manifests.md`. Example: the JG-044 Chapter 04 p
   in copy, callouts, `aria-label`/`alt`/`title`, captions, transcripts, HUD text or the baked drawing
   sheet. `src/scene/torque-wrench/viewerCopy.test.ts` enforces this over the copy objects: extend it
   with the new surface rather than adding an exception.
+- **The public homepage is `proto/merged`, not the Vite build.** `npm run build` emits the older
+  homepage from `home/index.html`; uploading that `dist` replaces the live reticle homepage
+  (2026-12-12 regression, Pages `062d15aa`, corrected by `4da833b1`). Deploy only through
+  `scripts/deploy-studiomark.ps1`, which overlays `proto/merged` onto `dist/home`, rewrites the
+  robots/canonical/description tags as UTF-8, and fails closed when `dist/home/index.html` lacks the
+  `--reticle-ink` token. After every upload verify `/home/` is byte-identical to the previous reticle
+  page (21,458 B) and that `home/main.js` matches `proto/merged/main.js`.
 - **The drawing sheet is a baked precompute.** Bumping `DRAWING_CACHE_VERSION` (drawingCache.ts)
   orphans the shipped `public/drawing/jgun-sheet-v2.bin.gz` until
   `node scripts/precompute-drawing.mjs http://localhost:5173/torque-wrench/` regenerates it with real

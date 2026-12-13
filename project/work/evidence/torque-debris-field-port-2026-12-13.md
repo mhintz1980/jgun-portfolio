@@ -27,6 +27,15 @@ work was extracted.
 - `src/scene/torque-wrench/privateSheetRuntime.test.ts` — the final-state assertion follows the new
   drive (`z > 0.35` rather than falling below −0.12).
 
+## Owner tuning: bigger blast wave
+
+After seeing the port, Mark asked for a bigger shockwave. The ring front now starts at 0.45 m at the
+orbit start (was 0.34 m), the rings are thicker (`w1` 0.034 + 0.026·prog), ring/wake weights are
+higher (2.2 / 1.25 / 0.75, wake 0.45), the stock ripple is 20 mm, and the wave continues across the
+walnut desk (`+0.9` on the desk shader) after it leaves the paper. The desk vertex shader keeps its
+own geometry: the paper-displacement strip now matches the ripple line so the desk never inherits the
+sheet flex.
+
 ## Deliberately excluded
 
 The metrology bench and props (`MetrologyWorkbenchProps.ts`, 985 lines) that the same branch carried
