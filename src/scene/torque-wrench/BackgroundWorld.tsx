@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import {
   Color,
   HalfFloatType,
+  MathUtils,
   Mesh,
   PerspectiveCamera,
   PlaneGeometry,
@@ -20,13 +21,15 @@ import { createBackgroundSample, sampleBackground } from './BackgroundDirector'
 import { BACKGROUND_LAYERS } from './backgroundLayers'
 import { createPostProfile, samplePostProfile } from './postProfile'
 import { computeRenderBudget } from './renderBudget'
+import { workshopDust, workshopFragment } from './workshop'
 import { createBlueNoiseTexture } from './blueNoise'
 import { createResourceScope } from './resourceScope'
 import type { InspectionIsolationSample } from './inspectionIsolation'
 
-const vertex = `varying vec2 vUv;
-void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`
+const vertex = `varying vec3 vWorldRay; varying vec2 vUv;
+void main(){vWorldRay=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`
 const backgroundFragment = `
+${workshopFragment}
 varying vec2 vUv;
 uniform vec2 uResolution;
 uniform vec3 uColor;
@@ -45,7 +48,9 @@ void main(){
   radial*=strata;
   vec3 base=vec3(.009,.011,.016);
   vec3 color=mix(base,uColor,radial);
-  gl_FragColor=vec4(color*uSurroundings,uBase>.5?1.0:radial*uOpacity*uSurroundings);
+  color *= uSurroundings;
+  if (uBase>.5 && uWorkshop>0.) color = mix(color,workshop(normalize(vWorldRay)),uWorkshop);
+  gl_FragColor=vec4(color,uBase>.5?1.0:radial*uOpacity*uSurroundings*(1.-uWorkshop));
 }`
 const gradeFragment = `
 uniform sampler2D tDiffuse;
@@ -97,6 +102,9 @@ export function BackgroundWorld({
         post = createPostProfile()
       const noise = owned.own(createBlueNoiseTexture())
       const geometry = owned.own(new PlaneGeometry(2, 2))
+      const dust = workshopDust(owned)
+      scene.add(dust)
+      owned.defer(() => dust.removeFromParent())
       const meshes = BACKGROUND_LAYERS.map((definition, index) => {
         const material = owned.own(
           new ShaderMaterial({
@@ -111,6 +119,7 @@ export function BackgroundWorld({
               uBase: { value: index === 0 ? 1 : 0 },
               uLayer: { value: index },
               uSurroundings: { value: 1 },
+              uWorkshop: { value: 0 },
             },
             transparent: index > 0,
             depthTest: true,
@@ -388,6 +397,15 @@ export function BackgroundWorld({
             appliedHeight = dimensions.current.height
             appliedDpr = budget.dpr
           }
+          const workshop = isolation.manual
+            ? 0
+            : MathUtils.smoothstep(progress, 0.416, 0.431) * (1 - MathUtils.smoothstep(progress, 0.495, 0.515))
+          // Keep the moving light pools in the breakthrough. Only the isolated
+          // ring needs the workshop to fully replace the dimmed surroundings.
+          const wallMix = workshop * (1 - 0.28 * surroundings)
+          dust.visible = workshop > 0
+          dust.material.uniforms.uStrength.value = workshop * 0.68
+          dust.material.uniforms.uHeight.value = appliedHeight * appliedDpr
           sampleBackground(progress, sample)
           samplePostProfile(progress, post)
           telemetry.progress = progress
@@ -420,12 +438,13 @@ export function BackgroundWorld({
             material.uniforms.uOpacity.value = layer.opacity
             material.uniforms.uScale.value = layer.scale
             material.uniforms.uSurroundings.value = surroundings
+            material.uniforms.uWorkshop.value = wallMix
             const actual = telemetry.actualLayers[i]
             mesh.position.toArray(actual.position)
             actual.visible = mesh.visible
             actual.requestedOpacity = layer.opacity
             actual.uSurroundings = material.uniforms.uSurroundings.value
-            actual.effectiveAlpha.alphaUpperBound = i === 0 ? 1 : layer.opacity * surroundings
+            actual.effectiveAlpha.alphaUpperBound = i === 0 ? 1 : layer.opacity * surroundings * (1 - wallMix)
           }
           grade.uniforms.uExposure.value = post.exposure
           grade.uniforms.uSaturation.value = post.saturation

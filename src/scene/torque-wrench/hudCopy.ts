@@ -14,7 +14,7 @@ export interface TorqueHudStep {
 export const TORQUE_HUD_STEPS: Readonly<Record<string, TorqueHudStep>> = Object.freeze({
   'drafting-detail': { chapter: 'drafting', n: 1, label: 'Engineering detail' },
   'drafting-authorship': { chapter: 'drafting', n: 2, label: 'Title block' },
-  'drafting-input-note': { chapter: 'drafting', n: 3, label: 'Note · input shaft P001835' },
+  'drafting-input-note': { chapter: 'drafting', n: 3, label: 'Note · input shaft' },
   'drafting-output-note': { chapter: 'drafting', n: 4, label: 'Note · output shaft' },
   'drafting-rake': { chapter: 'drafting', n: 5, label: 'Across the sheet' },
   'drafting-registered': { chapter: 'drafting', n: 6, label: 'Side elevation' },

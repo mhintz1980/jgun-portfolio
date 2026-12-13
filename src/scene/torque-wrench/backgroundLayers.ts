@@ -1,3 +1,4 @@
+import { BULLET_TIME_SHOT_SPECS } from './bulletTime'
 export interface BackgroundLayerDefinition {
   readonly id: string
   /** Camera-facing plane distance in world metres. Larger values are farther away. */
@@ -129,6 +130,13 @@ export function sampleBackground(progress: number, out: BackgroundSample): Backg
   for (let index = 0; index < 3; index += 1) requireLayer(out.layers[index], index)
 
   const canonicalProgress = Math.max(0, Math.min(1, progress))
+  const [start, end] = BULLET_TIME_SHOT_SPECS.shatter.window
+  const u = Math.max(0, Math.min(1, (canonicalProgress - start) / (end - start)))
+  // Counter-rotate the three pools with the orbit. The near plane covers
+  // more of the viewport and all offsets settle at both joins.
+  const angle = u > 0 && u < 1 ? 2 * Math.PI * smoothStep(u) : 0
+  const sweep = angle ? 2.4 * Math.sin(angle) : 0
+  const rise = angle ? 0.55 * (1 - Math.cos(angle)) : 0
   const stop = stopIndex(canonicalProgress)
   const rawLocal = (canonicalProgress - STOPS[stop]) / (STOPS[stop + 1] - STOPS[stop])
   const localProgress = smoothStep(Math.max(0, Math.min(1, rawLocal)))
@@ -136,8 +144,8 @@ export function sampleBackground(progress: number, out: BackgroundSample): Backg
   for (let layerIndex = 0; layerIndex < 3; layerIndex += 1) {
     const layer = out.layers[layerIndex]
     const definition = BACKGROUND_LAYERS[layerIndex]
-    layer.offset[0] = canonicalProgress * definition.parallaxRate
-    layer.offset[1] = canonicalProgress * definition.parallaxRate * 0.35
+    layer.offset[0] = (canonicalProgress + sweep) * definition.parallaxRate
+    layer.offset[1] = (canonicalProgress * 0.35 + rise) * definition.parallaxRate
     layer.opacity = mix(LAYER_OPACITY[layerIndex][stop], LAYER_OPACITY[layerIndex][stop + 1], localProgress)
     layer.scale = mix(LAYER_SCALE[layerIndex][stop], LAYER_SCALE[layerIndex][stop + 1], localProgress)
     for (let channel = 0; channel < 3; channel += 1) {

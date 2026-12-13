@@ -29,6 +29,20 @@ describe('Torque wrench background state', () => {
     expect(sample.pointerWeight).toBe(0)
   })
 
+  it('adds depth-dependent parallax only inside the shatter orbit, including reverse seeks', () => {
+    const sample = createBackgroundSample()
+    const sweep = (p: number) =>
+      sampleBackground(p, sample).layers.map((layer, i) => layer.offset[0] - p * BACKGROUND_LAYERS[i].parallaxRate)
+    const first = sweep(0.436)
+    expect(first[0]).toBeGreaterThan(0)
+    expect(first[2]).toBeGreaterThan(first[1])
+    expect(first[1]).toBeGreaterThan(first[0])
+    expect(sweep(0.446)[2]).toBeLessThan(0)
+    expect(sweep(0.452)).toEqual([0, 0, 0])
+    expect(sweep(0.436)).toEqual(first)
+    expect(sweep(0.43)).toEqual([0, 0, 0])
+  })
+
   it('keeps three distinct ordered source luminances below the pit highlight', () => {
     const sample = createBackgroundSample()
     const luminance = (color: readonly number[]) => 0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2]

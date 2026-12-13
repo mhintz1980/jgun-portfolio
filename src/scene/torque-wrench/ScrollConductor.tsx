@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
+import { installShatterOrbit } from './shatterOrbit'
 import { torqueNarrativeProgress } from './scrollPacing'
 import type { TorqueWrenchStore } from '../../state/torqueWrenchStore'
 import { createTorqueScrollConductor, type TorqueConductorDependencies } from './conductorRuntime'
@@ -23,6 +24,7 @@ function browserDependencies(): TorqueConductorDependencies {
     gsap,
     scrollTrigger: ScrollTrigger as unknown as TorqueConductorDependencies['scrollTrigger'],
     Lenis: Lenis as unknown as TorqueConductorDependencies['Lenis'],
+    installOrbit: (lenis) => installShatterOrbit(lenis as Lenis),
     registerPlugin: () => gsap.registerPlugin(ScrollTrigger),
   }
 }

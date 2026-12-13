@@ -31,6 +31,8 @@ export interface Station {
   id: string
   window: [number, number]
   part: string
+  /** Drawing-style designation line under the part name. Empty when it used to be a catalog
+   * number: owner rule 2026-12-12, no part or assembly number is ever shown to the viewer. */
   partNo: string
   note: string
   fcf?: FcfCell[]
@@ -57,7 +59,7 @@ export const STATIONS: Station[] = [
     id: 's4-fork-profile',
     window: [0.128, 0.178],
     part: 'SHIFTER FORK',
-    partNo: 'P000724',
+    partNo: '',
     note: 'Profile milled with live tooling. .004 total zone, ±.002 per side.',
     fcf: [sym('PROFILE'), txt('.004'), dat('A'), dat('E')],
     anchor: { unit: (r) => r.clutch.sliding, axial: 0.5, radial: 1 },
@@ -67,7 +69,7 @@ export const STATIONS: Station[] = [
     id: 's5-clutch-fit',
     window: [0.18, 0.222],
     part: 'CLUTCH HOUSING',
-    partNo: 'P000420 → P000245',
+    partNo: '',
     note: 'OD and ID both finished after heat treat. Distortion never reaches the fit.',
     fcf: [sym('DIAMETER'), txt('2.525'), txt('H7/k6')],
     fcf2: [sym('TOTAL_RUNOUT'), txt('.001'), dat('A')],
@@ -87,7 +89,7 @@ export const STATIONS: Station[] = [
     id: 's1-datum-a',
     window: [0.248, 0.302],
     part: 'DATUM A — DRIVETRAIN AXIS',
-    partNo: 'P003069 IN P000245',
+    partNo: '',
     note: 'Bearing journals in the housing ID. Every runout on this tool is measured from this axis.',
     fcf2: [sym('FLATNESS'), txt('.0008')],
     anchor: { model: [0, 0, -0.119] },
@@ -99,7 +101,7 @@ export const STATIONS: Station[] = [
     id: 's2-shafts',
     window: [0.305, 0.35],
     part: 'INPUT + OUTPUT SHAFTS',
-    partNo: 'P001836 · P000095',
+    partNo: '',
     note: 'Turned and hobbed in one chucking — concentric to the OD by construction.',
     fcf: [sym('TOTAL_RUNOUT'), txt('.001'), dat('A-B')],
     anchor: { unit: (r) => r.outputShaft, axial: 0.3, radial: 1 },
@@ -110,7 +112,7 @@ export const STATIONS: Station[] = [
     id: 's3-planets',
     window: [0.353, 0.398],
     part: 'PLANET GEARS',
-    partNo: 'P001836 … P003047',
+    partNo: '',
     note: 'All gears cut in house. ISO 1328 Grade A6 — high precision.',
     fcf: [sym('RUNOUT'), txt('.001'), dat('D')],
     anchor: { unit: (r) => r.stages.stage4.planets[0] ?? null, axial: 0.5, radial: 1 },

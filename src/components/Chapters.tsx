@@ -286,7 +286,7 @@ export function Chapters() {
       {/* 2. Active mechanical beat annotation — bottom-left edge caption,
           one at a time (JG-014). */}
       {shiftBeat && (
-        <BeatCaption kicker="P000420 // 2-SPEED SHIFT MECHANISM">
+        <BeatCaption kicker="2-SPEED SHIFT MECHANISM">
           <div className="space-y-1.5 text-[11px]">
             <div className="flex items-center gap-2 text-cyan-200">
               <span className="inline-block h-2.5 w-2.5 rounded-sm bg-[#005DAA]" />
@@ -309,7 +309,7 @@ export function Chapters() {
       {explodeBeat && (
         <BeatCaption kicker="REAR EXTRACTION — DRIVELINE ORDER">
           <p className="text-[10px] tracking-wider text-slate-300">
-            P003047 → P003045 → P001849 → K000004 → P001837 → P001836
+            STAGE 4 CAGE → STAGE 3 CAGE → STAGE 5 CAGE → REAR BEARING → STAGE 2 CAGE → STAGE 1 CAGE
           </p>
         </BeatCaption>
       )}

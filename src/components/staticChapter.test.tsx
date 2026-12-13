@@ -221,7 +221,7 @@ describe('shaft engagement narrative parity', () => {
     const inspection = plainText(
       markup.split('data-torque-chapter="inspection"')[1].split('data-torque-chapter="close"')[0],
     )
-    expect(inspection).toContain('After the runout check, the Stage 1 carrier (A000591)')
+    expect(inspection).toContain('After the runout check, the Stage 1 carrier slides its four 12-tooth')
     expect(inspection).toContain('full .250″ face width')
     expect(inspection).toContain('torque runs through the five stages')
     expect(inspection).toContain('Gear speeds in this study are slowed for viewing.')

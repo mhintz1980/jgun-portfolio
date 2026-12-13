@@ -296,7 +296,7 @@ export function composeSheet(
         radius: 0.05,
         at: [0.322, 0.03],
         group: GROUP.detailB,
-        note: 'INPUT SHAFT SUN GEAR — P001835',
+        note: 'INPUT SHAFT SUN GEAR',
       })
     if (u.fork)
       details.push({
@@ -694,7 +694,7 @@ export function composeSheet(
       const label: [number, number] = [a[0] - 0.065, a[1] - 0.1]
       marks.gearboxCallout = label
       marks.gearboxLeaderAnchor = a
-      leader(a, label, ['GEARBOX HOUSING', 'P000245 · MULTI-STAGE PLANETARY'], 0.1, {
+      leader(a, label, ['GEARBOX HOUSING', 'MULTI-STAGE PLANETARY'], 0.1, {
         elbowX: a[0] - 0.019,
         width: 0.05,
       })
@@ -707,14 +707,14 @@ export function composeSheet(
       const label: [number, number] = [a[0] - 0.079, a[1] - 0.154]
       marks.clutchCallout = label
       marks.clutchLeaderAnchor = a
-      leader(a, label, ['CLUTCH HOUSING', 'P000420 · ⌀2.525 H7/k6'], 0.25, { elbowX: a[0] - 0.027, width: 0.046 })
+      leader(a, label, ['CLUTCH HOUSING', '⌀2.525 H7/k6'], 0.25, { elbowX: a[0] - 0.027, width: 0.046 })
     }
     if (u.ringSwitch) {
       const a = toSide(new Vector3(axisX + 0.024, 0, (u.ringSwitch.min.z + u.ringSwitch.max.z) / 2))
       const label: [number, number] = [a[0] + 0.026, a[1] - 0.157]
       marks.ringSwitchCallout = label
       marks.ringSwitchLeaderAnchor = a
-      leader(a, label, ['RING SWITCH', 'P003068 · 2-SPEED'], 0.4, {
+      leader(a, label, ['RING SWITCH', '2-SPEED'], 0.4, {
         elbowX: a[0] - 0.023,
         width: 0.035,
         textRight: true,
@@ -725,7 +725,11 @@ export function composeSheet(
       const label: [number, number] = [a[0] + 0.0245, a[1] - 0.06]
       marks.outputCallout = label
       marks.outputLeaderAnchor = a
-      leader(a, label, ['OUTPUT SPINDLE', 'P000095'], 0.55, { elbowX: a[0] - 0.019, width: 0.046, textRight: true })
+      leader(a, label, ['OUTPUT SPINDLE', 'SQUARE DRIVE'], 0.55, {
+        elbowX: a[0] - 0.019,
+        width: 0.046,
+        textRight: true,
+      })
     }
     if (u.handle) {
       const a: [number, number] = marks.airMotorCutaway
@@ -1239,7 +1243,7 @@ export function composeSheet(
       ink.line(x + 0.004, y + h - 0.0112, x + 0.052, y + h - 0.0112, PEN.thin, g, 0.12, 0.04)
       const lines = [
         '1. ALL DIMENSIONS ARE IN INCHES. (  ) = REFERENCE.',
-        '2. DATUM A: DRIVETRAIN AXIS — P003069 JOURNALS IN P000245.',
+        '2. DATUM A: DRIVETRAIN AXIS — JOURNALS IN HOUSING.',
         '    B: MOUNTING FACE   C: OUTPUT FACE   D: PLANET BORE   E: FORK END FACE.',
         '3. ALL GEARED PARTS: RUNOUT < .001 TIR.',
         '4. ALL GEARS CUT IN HOUSE — ISO 1328 / AGMA 2015 GRADE A6.',

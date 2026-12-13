@@ -7,6 +7,7 @@ const ISOLATE = shaftBeat('isolate'),
   RECAP = shaftBeat('recap')
 const WIPE = shaftBeat('revised-blank'),
   HOB = shaftBeat('hobbing'),
+  MATERIALS = shaftBeat('materials'),
   MESH = shaftBeat('stage1-mesh'),
   FINALE = shaftBeat('cascade-finale')
 export const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x)
@@ -98,10 +99,22 @@ export const CASCADE_TORQUE_PATH = Object.freeze([
  * input shaft. Stage 1 carrier + planets start fading in and sliding at the stage1-mesh start. */
 export const FOS_PANEL_CUTOFF = MESH.start
 export const FOS_PANEL_FADE = 0.5
-/** Panel opacity at subject time `time`: 1 until the fade, exactly 0 from the cutoff on. */
+/** HUD FEA evidence panel reveal (owner review 2026-12-12): the panel is absent for the whole
+ * cutter sequence — isolate, shaping, slow-exit, recap — and only appears once the input shaft
+ * paints its first warm FEA gradient, which the materials beat does from its own start. */
+export const FOS_PANEL_REVEAL = MATERIALS.start
+export const FOS_PANEL_INTRO = 0.6
+/** Reveal ramp alone: 0 through the cutter sequence, 1 once the intro has played. */
+export function fosPanelRevealOpacity(time: number): number {
+  if (!Number.isFinite(time)) return 0
+  return shaftEase((time - FOS_PANEL_REVEAL) / FOS_PANEL_INTRO)
+}
+/** Panel opacity at subject time `time`: 0 until the warm gradient arrives, 1 through the
+ * evidence window, then the fade to exactly 0 from the cutoff on. */
 export function fosPanelOpacity(time: number): number {
-  if (!Number.isFinite(time)) return 1
-  return 1 - shaftEase((time - (FOS_PANEL_CUTOFF - FOS_PANEL_FADE)) / FOS_PANEL_FADE)
+  if (!Number.isFinite(time)) return 0
+  const retire = 1 - shaftEase((time - (FOS_PANEL_CUTOFF - FOS_PANEL_FADE)) / FOS_PANEL_FADE)
+  return Math.min(fosPanelRevealOpacity(time), retire)
 }
 
 /** Number of torque-path dots lit at subject time `time` (0..CASCADE_TORQUE_PATH.length). */

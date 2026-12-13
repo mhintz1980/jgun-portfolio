@@ -132,7 +132,7 @@ export const SHAFT_TRANSCRIPT: readonly { readonly heading: string; readonly bod
   }),
   Object.freeze({
     heading: 'Stage 1 engagement and driveline cascade',
-    body: 'With the ten sun teeth hobbed in one chucking, the Stage 1 carrier (A000591) and its four twelve-tooth planet gears (P000247) slide axially into full .250″ face engagement. Slowed down, input torque turns the sun gear; the planets counter-rotate on their pins and walk inside the stationary ring gear, driving the carrier. The close orbit reveals the integral Stage 1 sun driving Stage 2 planets before their spinning cage appears. A near-axial dolly follows the stages in physical order, Stage 1 through Stage 5, then the rotating output square drive. Only then do the satin black oxide housing, external components and handle return. The 8.0 → 5.20 → 3.38 → 2.20 → 1.43 display turn ladder labels relative carrier speeds; actual elapsed turns follow the slow-motion and cascade speed ramps.',
+    body: 'With the ten sun teeth hobbed in one chucking, the Stage 1 carrier and its four twelve-tooth planet gears slide axially into full .250″ face engagement. Slowed down, input torque turns the sun gear; the planets counter-rotate on their pins and walk inside the stationary ring gear, driving the carrier. The close orbit reveals the integral Stage 1 sun driving Stage 2 planets before their spinning cage appears. A near-axial dolly follows the stages in physical order, Stage 1 through Stage 5, then the rotating output square drive. Only then do the satin black oxide housing, external components and handle return. The 8.0 → 5.20 → 3.38 → 2.20 → 1.43 display turn ladder labels relative carrier speeds; actual elapsed turns follow the slow-motion and cascade speed ramps.',
   }),
 ])
 
@@ -211,7 +211,7 @@ export function ShaftStoryLayer({ time, reducedMotion, fosPanels = true }: Shaft
         {status.text}
       </p>
       <div className="shaft-visually-hidden" data-shaft-transcript="">
-        <h2>P001835 Input Shaft manufacturing study transcript</h2>
+        <h2>Input shaft manufacturing study transcript</h2>
         {SHAFT_TRANSCRIPT.map((section) => (
           <section key={section.heading}>
             <h3>{section.heading}</h3>

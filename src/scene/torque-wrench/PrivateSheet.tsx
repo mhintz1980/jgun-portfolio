@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Group, Vector2 } from 'three'
+import { warmComposerPrograms } from './warmComposerPrograms'
 import type { ExtractionContext } from '../drawing/poseCore'
 import type { SheetBakeResult } from '../drawing/sheet/sheetBake'
 import { createPrivateSheetRuntime, type DrawingFrameInput, type PrivateSheetRuntime } from './privateSheetRuntime'
@@ -38,7 +39,7 @@ export function PrivateSheet({ baked, frame, context, onCleanupFailure, onRuntim
         presentation.group.visible = true
         // The group is already attached: compile the scene once so its point
         // light is not counted again as both target-scene and subtree lighting.
-        gl.compile(scene, camera)
+        warmComposerPrograms(gl, scene, camera)
         presentation.stats.shaderWarmReady = 1
       } finally {
         presentation.group.visible = visible

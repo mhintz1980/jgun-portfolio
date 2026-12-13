@@ -7,6 +7,7 @@ import {
   Group,
   InstancedMesh,
   Material,
+  MathUtils,
   Matrix4,
   Mesh,
   MeshPhysicalMaterial,
@@ -56,6 +57,7 @@ import { createOpeningSampler, DEFAULT_FINAL_INK_T, finalInkTimeFromStyles, samp
 import { sampleOpeningCamera } from './OpeningCamera'
 import { sampleLegacyMechanismCamera } from './LegacyMechanismCamera'
 import { createCameraHandoff, type CameraHandoffPose } from './CameraHandoff'
+import { warmComposerPrograms } from './warmComposerPrograms'
 import { PrivateSheet } from './PrivateSheet'
 import type { DrawingFrameInput, PrivateSheetRuntime } from './privateSheetRuntime'
 import { captureInstalledCutter, measureInstalledInspection } from './inspectionProof'
@@ -92,7 +94,8 @@ const MODEL_URL = '/models/Default.glb'
  * T5 ring-study seams (canonical progress). Lazy mount precedes the first ring camera move;
  * the clone/source swap is bit-compatible at the anchor pose and happens inside the S0 plateau.
  */
-const RING_LOAD_AT = 0.44
+// Start on the drafting hold so model setup and tool shader linking precede the timed orbit.
+const RING_LOAD_AT = 0.32
 const RING_ACTIVE_START = 0.469
 const RING_CAMERA_ENTRY_END = 0.4725
 const GROOVE_NAMES = Object.freeze({ red: 'P000420 Speed Indicator (Red)', blue: 'P000420 Speed Indicator (Blue)' })
@@ -280,6 +283,7 @@ export default function RuntimeWorld({
   const ringKnurlMaterials = useRef<readonly PrivateRingKnurlMaterial[] | null>(null)
   // True only once the current ring runtime has resolved; the clone never replaces the source before.
   const ringReady = useRef(false)
+  const pendingRingWarmup = useRef(false)
   const surroundingMaterials = useRef<PrivateSurroundingMaterials | null>(null)
   const sourceRingMaterials = useRef<PrivateSurroundingMaterials | null>(null)
   const sourceKnurlProof = useMemo(() => {
@@ -1440,6 +1444,7 @@ export default function RuntimeWorld({
     return () => {
       probe.ready = false
       ringReady.current = false
+      pendingRingWarmup.current = false
       probe.inspection.ready = false
       probe.ring.ready = false
       bakedSheet.current = null
@@ -1509,6 +1514,12 @@ export default function RuntimeWorld({
           sheetFrame.tier,
           extractionContext,
         )
+        // Leave the bench behind as the lens moves into the ring. The
+        // extraction sampler rebuilds both matrices from scratch on every seek.
+        if (!sheetFrame.reducedMotion && progress > RING_WINDOW_START) {
+          extractionContext.sheetMatrix.elements[13] -=
+            0.55 * MathUtils.smoothstep(progress, RING_WINDOW_START, RING_CAMERA_ENTRY_END)
+        }
         group.current.matrixAutoUpdate = false
         group.current.matrix.copy(extractionContext.modelMatrix)
         group.current.matrixWorldNeedsUpdate = true
@@ -1703,6 +1714,7 @@ export default function RuntimeWorld({
         runtime.ready.then(
           () => {
             if (owned.current()) {
+              pendingRingWarmup.current = true
               probe.ring.ready = true
               ringReady.current = ring.current === runtime
             }
@@ -1716,6 +1728,20 @@ export default function RuntimeWorld({
       }
       if (ring.current) {
         const runtime = ring.current
+        // Either asset may finish first, especially on a restored deep link.
+        if (pendingRingWarmup.current && sheetRuntime.current?.group.visible && rig.clutch.ringSwitch) {
+          pendingRingWarmup.current = false
+          try {
+            warmComposerPrograms(gl, scene, camera, {
+              ring: runtime.root,
+              sourceRing: rig.clutch.ringSwitch,
+              wrench: model,
+              portal: sheetRuntime.current.portalGroup,
+            })
+          } catch (error) {
+            console.warn('Ring precompile failed. Falling back to normal rendering.', error)
+          }
+        }
         const ringTime = ringTimeAt(progress)
         runtime.sample(ringTime)
         runtime.apply()

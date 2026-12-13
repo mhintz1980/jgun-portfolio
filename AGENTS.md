@@ -96,6 +96,18 @@ vault `06-AI-Agents/plan-tooling-manifests.md`. Example: the JG-044 Chapter 04 p
 - Part numbers (A000606, K000004, P000725…) are the stable key. Stage names are not —
   Mark has used conflicting stage names for the same part; never reorder logic on
   names alone.
+- **Never show a part or assembly number to the viewer** (owner rule 2026-12-12, critical).
+  Catalog tokens are the internal key only — mesh names, `userData.partNumber`,
+  `public/models/role-map.json`, `nodeRoles` regexes, hotspot `part` identity. They must not appear
+  in copy, callouts, `aria-label`/`alt`/`title`, captions, transcripts, HUD text or the baked drawing
+  sheet. `src/scene/torque-wrench/viewerCopy.test.ts` enforces this over the copy objects: extend it
+  with the new surface rather than adding an exception.
+- **The drawing sheet is a baked precompute.** Bumping `DRAWING_CACHE_VERSION` (drawingCache.ts)
+  orphans the shipped `public/drawing/jgun-sheet-v2.bin.gz` until
+  `node scripts/precompute-drawing.mjs http://localhost:5173` regenerates it with real Chrome/GPU;
+  until then the page live-bakes. The loader reads the 4.7 KB `*.evidence.json` beside the container
+  first and skips the multi-megabyte download when its `cacheVersion` does not match, so an orphaned
+  container never costs visitors bytes. Evidence: `project/work/evidence/torque-orbit-2026-12-12.md`.
 - Spec §5 tables, README ladder, and both rig skills' tables hardcode the ladder —
   update them in the SAME commit as any behavior change.
 - NEVER regenerate `public/models/m249-transformed.glb` with a bare

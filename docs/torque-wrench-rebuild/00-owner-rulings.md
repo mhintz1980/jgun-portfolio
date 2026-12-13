@@ -419,3 +419,47 @@ going with the 'The Thread'"), resolving the divergence between the 2026-11-08 a
   = "The Thread"). It is not deployed (the deployed line has no film section) and will be
   replaced by the accepted "The Line" cut. The homepage MP4 swap rule is unchanged: replace
   the file only after Mark accepts the cut.
+
+## Owner ruling - 2026-12-12: inspection evidence waits for the gradient; no part numbers anywhere; end-card HUD deleted
+Three rulings from a live review of the local `/torque-wrench/` build (same session, in this order).
+
+### 1. The Inspection evidence panel must not appear at chapter entry
+Verbatim: *"this HUD box shouldn't appear until after the gear cutter sequence is finished. It
+currently starts at the beginning of the 'Inspection' chapter."* and, with a still of the shaft
+coloured by the FEA field, *"this screenshot shows where the previously mentioned HUD element should
+appear for the first time; as the input shaft shows it's first gradient FOS colors from the FEA."*
+- The box (`aside.torque-hud__tech`, "Inspection evidence") now has a two-sided subject-time window:
+  it is absent for the whole cutter sequence (isolate, shaping, slow-exit, recap) and appears with the
+  first warm FEA gradient at the materials beat start (15.0 s), ramping in over 0.6 s. The existing
+  retirement at Stage 1 mesh (35.0 s) is unchanged.
+- Measured locally: 8 cutter-sequence samples (8.2-12.7 s) hidden at opacity 0; first shown frame at
+  story .735 / 15.5 s at 0.97; 11 window samples (15.6-34.2 s) at opacity 1; retired by .800 / 36.2 s.
+- `schedule.ts` owns the edges; `TorqueHUD` writes opacity plus `data-shown` only when the quantized
+  subject clock crosses one. A missing overlay sample holds the last state instead of forcing the
+  panel visible, and the CSS base declares it hidden so chapter entry cannot flash it.
+
+### 2. No part or assembly number may ever be shown to the viewer
+Verbatim: *"we need to remove all part numbers from the user viewed text... No part or assembly
+numbers should ever be shown to the viewer. This is critical."*
+- Catalog tokens (A000591, K000004, P001835, P000245, P003068, P002115...) remain the internal CAD
+  key: GLB node names, `userData.partNumber`, `role-map.json`, `nodeRoles` regexes and object names.
+  They are removed from every viewer-facing surface: HUD copy and headers, chapter bodies, the cutter
+  study paragraph, callout cards and their `aria-label`, captions, the shaft transcript and still
+  `alt` text, beat copy, the 3D drawing-sheet detail note and leader labels, general note 2, the
+  homepage chapter kicker, rear-extraction chain, inspection overlay labels, tolerance-station
+  designation lines and the `OCCURRENCE:` readout.
+- `src/scene/torque-wrench/viewerCopy.test.ts` asserts the copy objects carry no `[AKP]`+six-digit
+  token so a new string is covered automatically.
+- The drawing sheet is baked, so `DRAWING_CACHE_VERSION` moved 8 → 9. The shipped
+  `public/drawing/jgun-sheet-v2.bin.gz` is still version 8 and is now rejected; the page live-bakes
+  the cleaned sheet until that container is rebuilt (see the handoff).
+
+### 3. The previous end card is deleted, not hidden
+Verbatim: *"this is the older version of the HUD that needs to be removed"* (nav row and colophon),
+then, after the first pass gated it to static mode: *"delete the footer outright and we should
+consider how to add navigation buttons to the page later. make a note of it."*
+- The footer element, its CSS rules and `PrivatePageNav.tsx` are gone. The shared
+  `shell-nav-endcard` styles stay because the quiet-machine page still uses them.
+- Consequence accepted for now: the page has no route to The Quiet Machine or the homepage. Navigation
+  returns as HUD controls; the follow-up lives in `TODO.md` under JG-040 (candidate placements
+  recorded, no design chosen).

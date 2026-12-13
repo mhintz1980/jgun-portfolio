@@ -84,10 +84,10 @@ void main() {
   // gearbox bore while staggering strata beds and vertical shear joints across the shaft.
   float metricWall = (vPortal.x * 0.80 + vPortal.y * 0.60) * 54.0
     + (vPortal.y * 0.80 - vPortal.x * 0.60) * 38.0 + sector * 5.0;
-  float stratumBed = floor(depth / 0.021);
+  float stratumBed = depth * 14.0;
   float warpBreak = fbm3(vPortal * 52.0 + vec3(3.1, 7.4, 1.9));
   vec2 q = vec2(metricWall + stratumBed * 0.67 + (warpBreak - 0.5) * 3.4,
-    depth * 44.0 + (warpBreak - 0.5) * 2.8);
+    depth * 26.0 + (warpBreak - 0.5) * 2.8);
   q += vec2(vnoise(vPortal * 145.0), vnoise(vPortal * 113.0 + 7.0)) * 0.48;
   vec2 cellBase = floor(q), local = fract(q);
   float first = 100.0, second = 100.0, rockId = 0.0;
@@ -105,7 +105,7 @@ void main() {
   float chip = fbm3(vPortal * 420.0);
   float grain = fbm2(vPortal * 1700.0);
   // Break horizontal bedding with 3D crag warp so rock faces read as fractured blocks, not bands.
-  float strataCrease = smoothstep(0.0, 0.22, triangle01(depth * 36.0 + (warpBreak - 0.5) * 1.45 + 0.35 * rockId));
+  float strataCrease = smoothstep(0.0, 0.22, triangle01(depth * 14.0 + (warpBreak - 0.5) * 2.65 + 0.35 * rockId));
   float height = smoothstep(0.0, 0.24, joint) * (0.45 + 0.55 * strataCrease) * (0.45 + 0.55 * rockId)
     + 0.38 * cragField + 0.20 * chip + 0.06 * grain;
   vec3 dpdx = dFdx(vPortal), dpdy = dFdy(vPortal);
@@ -121,8 +121,8 @@ void main() {
   vec3 rock = mix(uPortalRockDark, uPortalRockLight, facet);
   rock = mix(rock, rock * vec3(1.19, 1.03, 0.83), step(0.92, rockId));
   float cavity = mix(0.08, 1.0, smoothstep(0.008, 0.18, joint))
-    * mix(0.18, 1.0, strataCrease) * (0.26 + 0.74 * overhangShade);
-  float occlusion = exp(-depth / 0.105) * cavity;
+    * mix(0.54, 1.0, strataCrease) * (0.26 + 0.74 * overhangShade);
+  float occlusion = exp(-depth / 0.088) * cavity;
   float raking = 0.08 + 1.22 * max(0.0, dot(n, lamp)) + 0.62 * pow(shelfCatch, 1.3);
   vec3 c = rock * raking * occlusion;
   c *= 0.64 + 0.56 * chip + 0.14 * grain;
@@ -130,21 +130,27 @@ void main() {
   c += vec3(0.23, 0.15, 0.082) * exp(-depth / 0.022)
     * (0.22 + 0.78 * max(n.z, 0.0)) * uPortalLight;
 
+  // Skylight scattered from the broken rim onto inward-facing basalt.
+  c += vec3(.014,.048,.084) * exp(-depth / .068) * (.26 + .74*cavity) * (.54 + chip);
   // Blue fissure bolts (R4): screen-pixel width stabilized via fwidth so every trunk,
   // fork and twig renders as a crisp ~2px bolt with a tight blue crevice halo and never
   // smears into wide bands on grazing or tangent walls.
   float glow = 0.0;
-  for (int index = 0; index < 18; index++) {
-    float id = float(index);
+  float scatter = 0.0;
+  float trunkFW = clamp(fwidth(sector), 1.5e-4, 0.015);
+  // A branch can cross its sector boundary. Evaluate nearby seeds only.
+  float home = floor(sector * 18.0);
+  for (int offset = -2; offset <= 2; offset++) {
+    float id = mod(home + float(offset), 18.0);
     float selected = hash21(vec2(id, 7.13));
     float enabled = step(0.14, selected);
     float path = fract((id + 0.35 * hash21(vec2(id, 19.7))) / 18.0);
     float jag1 = (triangle01(depth * (14.0 + 8.0 * hash21(vec2(id, 41.9))) + id * 0.37) - 0.5) * 0.014;
     float jag2 = (triangle01(depth * (42.0 + 17.0 * hash21(vec2(id, 23.4))) + id * 0.71) - 0.5) * 0.0055;
     float jag3 = (triangle01(depth * 105.0 + id * 1.13) - 0.5) * 0.0022;
-    float wander = jag1 + jag2 + jag3;
+    float wander = jag1 + jag2 + jag3 + .005 * (chip - .5) + .003 * (grain - .5);
     float signedTrunk = fract(sector - (path + wander) + 0.5) - 0.5;
-    float trunkFW = clamp(fwidth(sector), 1.5e-4, 0.015);
+
     float pxTrunk = abs(signedTrunk) / trunkFW;
     float trunk = 1.0 - smoothstep(0.35, 1.05, pxTrunk);
     float halo = exp(-pxTrunk * pxTrunk / 5.5) * 0.12;
@@ -173,6 +179,8 @@ void main() {
     float twigWindow = smoothstep(twigDepth, twigDepth + 0.004, depth)
       * (1.0 - smoothstep(twigDepth + 0.032, twigDepth + 0.058, depth));
 
+    float spill = min(pxTrunk, mix(40.,pxFork,forkWindow));
+    scatter = max(scatter, enabled * exp(-spill * .24));
     glow += enabled * (trunk * (0.82 + 0.18 * selected) + halo
       + (fork * 0.88 + forkHalo) * forkWindow + twig * 0.72 * twigWindow);
   }
@@ -197,6 +205,7 @@ void main() {
     float gFork = (1.0 - smoothstep(0.30, 0.90, pxGFork))
       * smoothstep(gForkD, gForkD + 0.005, depth)
       * (1.0 - smoothstep(gForkD + 0.048, gForkD + 0.078, depth));
+    scatter = max(scatter, gearboxGate * gActive * exp(-pxG * .22));
     glow += gearboxGate * gActive * (gCore + gHalo + gFork * 0.85);
   }
 
@@ -204,9 +213,11 @@ void main() {
   float shimmer = 1.0 + 0.08 * sin(uPortalTime * 0.9 + depth * 6.3) * (1.0 - uPortalLite);
   float grown = 1.0 - smoothstep(uPortalFissureGrowth * 0.9,
     uPortalFissureGrowth * 0.9 + 0.03, depth);
-  c += uPortalFissure * clamp(glow * descent * shimmer * 2.35 * uPortalFissureEnergy * grown,
+  c += uPortalFissure * clamp(glow * descent * shimmer * 3.2 * uPortalFissureEnergy * grown,
     0.0, 0.82);
 
+  float bounce = (scatter * .65 + exp(-depth / .0055)) * descent;
+  c += vec3(.018,.27,.78) * bounce * (.32 + cavity + chip*.4) * uPortalFissureEnergy * grown;
   c *= mix(uPortalRockAlive, 1.0, clamp(uPortalLight, 0.0, 1.0));
   c += uPortalHaze * 0.18 * exp(-depth / 0.13);
   gl_FragColor = vec4(c, clamp(uPrivateSurroundings, 0.0, 1.0));
@@ -238,7 +249,7 @@ export function configurePrivatePitMaterial(shader: ShaderMaterial): void {
   const wall = Number(shader.uniforms.uPortalWall?.value ?? 0) > 0.5
   shader.fragmentShader = wall ? PRIVATE_PIT_WALL_FRAGMENT : PRIVATE_PIT_CLOSURE_FRAGMENT
   shader.uniforms.uPrivateSurroundings ??= { value: 1 }
-  shader.uniforms.uPortalFissure?.value.set(0.579, 0.923, 1.12)
+  shader.uniforms.uPortalFissure?.value.set(0.36, 1.18, 2.05)
   shader.uniforms.uPortalRockDark?.value.set(0.018, 0.022, 0.03)
   shader.uniforms.uPortalRockLight?.value.set(0.135, 0.156, 0.184)
   if (shader.uniforms.uPortalRockExtinction) shader.uniforms.uPortalRockExtinction.value = 0.28

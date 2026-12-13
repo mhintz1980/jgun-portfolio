@@ -160,3 +160,23 @@ errors; owner-review stills at .56/.6199/.62/.735/.80/.845; no rail/tech overlap
 height measured at 0.9rem with unchanged siblings; zero leader nodes in the DOM. Record any
 strict page-cinematography failures honestly; do not weaken thresholds. Ask Mark to review
 before deploying again.
+
+## 2026-12-12 owner review: panel window, no part numbers, end card deleted
+Three owner rulings from a live review of the local build. Full text and verbatim quotes in
+[00-owner-rulings](../..//docs/torque-wrench-rebuild/00-owner-rulings.md); measurements in
+[torque-orbit-2026-12-12](../evidence/torque-orbit-2026-12-12.md).
+1. **Evidence panel reveal.** The tech panel was on screen from the first frame of the Inspection
+   chapter. It now waits for the cutter sequence to finish and the shaft's first warm FEA gradient:
+   reveal at subject 15.0 s (materials beat start) with a 0.6 s intro, retirement at 35.0 s unchanged.
+   `schedule.ts` owns both edges; `TorqueHUD` writes opacity plus `data-shown` on discrete subject-clock
+   crossings, holds its last state when a sample is missing, and the CSS base keeps the box hidden so
+   chapter entry cannot flash it. This also removes the old `writePanel(1)` fallback that forced the
+   panel visible whenever the overlay port had no sample.
+2. **No part or assembly numbers in viewer text** (critical). Removed from HUD copy, callouts and their
+   `aria-label`, chapter bodies, captions, the shaft transcript and still captions, beat copy and the
+   baked drawing sheet. `viewerCopy.test.ts` guards the copy objects. The drawing cache moved 8 -> 9.
+3. **End card deleted.** The `More pages` nav row and colophon are gone with `PrivatePageNav.tsx`;
+   they read as a second, older HUD under the fixed HUD in the closing frames. Page navigation is
+   returning as HUD controls — follow-up tracked in `TODO.md` under JG-040, no design chosen.
+Stage 3 acceptance gates above are unaffected by this pass and remain as written. `npm run check`
+passed with Biome, `tsc --noEmit`, 1597 tests / 137 files and the Station 2 contract.

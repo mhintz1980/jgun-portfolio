@@ -4,7 +4,7 @@ import { InkBuilder, type InkText } from './ink'
 import { decodeDrawingPrecompute, encodeDrawingPrecompute } from './drawingCodec'
 
 /** Bump whenever extraction, profile tracing, annotation content or font sizing changes. */
-export const DRAWING_CACHE_VERSION = 8
+export const DRAWING_CACHE_VERSION = 9
 export interface DrawingPrecompute {
   version: number
   key: string
@@ -51,6 +51,38 @@ async function abortable<T>(work: Promise<T>, signal?: AbortSignal): Promise<T> 
 /** Generator opt-out lives here so DrawingLinework needs no tooling-only branch. */
 export function drawingCacheBypassed(): boolean {
   return typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('drawingCache') === 'bypass'
+}
+/**
+ * The bake evidence written beside the container records the cache version it was produced with.
+ * Reading that 4.7 KB file first means a stale shipped precompute costs a few kilobytes instead of a
+ * full multi-megabyte download that arrives already rejected. Any problem with the manifest — 404,
+ * garbage, no version field, no network — fails open and the container is fetched as before, so this
+ * can only ever save bytes, never lose a valid precompute.
+ */
+function precomputeManifestUrl(url: string): string | null {
+  const suffix = '.bin.gz'
+  return url.endsWith(suffix) ? `${url.slice(0, -suffix.length)}.evidence.json` : null
+}
+async function shippedPrecomputeMatches(url: string, signal?: AbortSignal): Promise<boolean> {
+  const manifest = precomputeManifestUrl(url)
+  if (!manifest) return true
+  const controller = new AbortController()
+  const onCallerAbort = () => controller.abort()
+  signal?.addEventListener('abort', onCallerAbort, { once: true })
+  const timer = setTimeout(() => controller.abort(), 4000)
+  try {
+    const response = await abortable(fetch(manifest, { signal: controller.signal }), controller.signal)
+    if (!response.ok) return true
+    // Read a clone: the probe must never consume a body the caller could still need.
+    const copy = response.clone()
+    const value = (await abortable(copy.json(), controller.signal)) as { cacheVersion?: unknown } | null
+    return typeof value?.cacheVersion === 'number' ? value.cacheVersion === DRAWING_CACHE_VERSION : true
+  } catch {
+    return true
+  } finally {
+    clearTimeout(timer)
+    signal?.removeEventListener('abort', onCallerAbort)
+  }
 }
 
 /** Tooling access to the immutable source of the last live bake or installed asset. */
@@ -260,6 +292,9 @@ export async function prepareDrawingCache(
     entries.delete(data)
     return false
   }
+  // Gate the container on the version its own evidence publishes before spending the download.
+  if (!(await shippedPrecomputeMatches(url, signal))) return false
+  checkAbort(signal)
   // A dead host fails fast (headers), but a responding one gets to finish the body: aborting a
   // valid asset on a busy first load only swaps a download for the heavier live bake.
   const controller = new AbortController()

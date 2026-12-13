@@ -59,6 +59,12 @@ export interface TorqueConductorDocumentLike {
   removeEventListener(type: 'visibilitychange', listener: () => void): void
 }
 
+interface OrbitController {
+  tick(): void
+  cancel(): void
+  dispose(): void
+}
+
 export interface TorqueConductorDependencies {
   window: TorqueConductorWindowLike
   document: TorqueConductorDocumentLike
@@ -66,6 +72,7 @@ export interface TorqueConductorDependencies {
   scrollTrigger: TorqueScrollTriggerStaticLike
   Lenis: TorqueLenisConstructor
   registerPlugin(): void
+  installOrbit?: (lenis: TorqueLenisLike) => OrbitController
 }
 
 export interface TorqueConductorOptions extends TorqueConductorDependencies {
@@ -103,6 +110,7 @@ const noopHandle: TorqueConductorHandle = { dispose() {} }
 
 /** Freshest live Lenis instance (JG-040 HUD chapter seeking). Null when no conductor runs. */
 let latestTorqueLenis: TorqueLenisLike | null = null
+const orbitControllers = new WeakMap<TorqueLenisLike, OrbitController>()
 
 /**
  * Smooth-scroll the live document through the conductor's own Lenis, so HUD chapter controls
@@ -112,6 +120,7 @@ let latestTorqueLenis: TorqueLenisLike | null = null
 export function torqueLenisScrollTo(target: number | HTMLElement | string, duration = 0.8): boolean {
   const lenis = latestTorqueLenis
   if (!lenis?.scrollTo) return false
+  orbitControllers.get(lenis)?.cancel()
   lenis.scrollTo(target, { duration })
   return true
 }
@@ -223,7 +232,13 @@ export function createTorqueScrollConductor(options: TorqueConductorOptions): To
 
     for (const lenis of [...ownedLenis]) {
       try {
-        lenis.destroy()
+        const orbit = orbitControllers.get(lenis)
+        orbitControllers.delete(lenis)
+        try {
+          orbit?.dispose()
+        } finally {
+          lenis.destroy()
+        }
         ownedLenis.delete(lenis)
         if (lenis === latestTorqueLenis) latestTorqueLenis = null
       } catch {
@@ -265,9 +280,13 @@ export function createTorqueScrollConductor(options: TorqueConductorOptions): To
     })
     ownedLenisScrollHandlers.add(removeLenisScrollHandler)
 
+    const orbit = dependencies.installOrbit?.(lenis)
+    if (orbit) orbitControllers.set(lenis, orbit)
     const ticker = dependencies.gsap.ticker
     const tick = (time: number): void => {
-      if (active) lenis.raf(time * 1000)
+      if (!active) return
+      lenis.raf(time * 1000)
+      if (active) orbit?.tick()
     }
     ticker.add(tick)
     ownedTickerCallbacks.add(tick)

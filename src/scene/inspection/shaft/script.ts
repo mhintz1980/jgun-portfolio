@@ -19,8 +19,7 @@ export const SHAFT_RECAP_CAPTION_TEXT = 'Remaining teeth — time compressed'
 /** Stable narrative identities; continuous motion never changes the announcement text. */
 export const SHAFT_CAPTION_TEXT = Object.freeze({
   none: '',
-  'stage1-mesh':
-    'Stage 1 engagement: four P000247 planets slide onto the ten sun teeth for full .250″ face engagement.',
+  'stage1-mesh': 'Stage 1 engagement: four planets slide onto the ten sun teeth for full .250″ face engagement.',
   'bullet-time':
     'Torque ignition, slowed down: the sun pushes the planets around the stationary ring gear, driving the carrier.',
   'driveline-cascade':

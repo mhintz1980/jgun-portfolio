@@ -48,6 +48,19 @@
   text-shadow: 0 1px 8px #000;
 }
 
+.torque-hud__mast a {
+  pointer-events: auto;
+  color: inherit;
+  text-decoration: none;
+  padding: 0.65rem 0.4rem;
+  margin: -0.65rem -0.4rem;
+}
+
+.torque-hud__mast a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
 .torque-hud__wip {
   position: absolute;
   top: 1.35rem;
@@ -337,6 +350,16 @@
   backdrop-filter: blur(6px);
   pointer-events: auto;
   text-shadow: none;
+  /* Owner review 2026-12-12: held out of the frame until the first warm FEA gradient. TorqueHUD
+     sets `data-shown` once the subject clock reaches the reveal and clears it at the cutoff, so the
+     base state is only the pre-first-write case — no mount flash at chapter entry. `visibility` stays
+     in the cascade so the narrow-screen Chapters sheet still hides the panel while it is open. */
+  opacity: 0;
+  visibility: hidden;
+}
+.torque-hud__tech[data-shown] {
+  opacity: 1;
+  visibility: visible;
 }
 
 .torque-hud__tech-head {

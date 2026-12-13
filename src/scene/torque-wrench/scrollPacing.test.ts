@@ -26,9 +26,9 @@ const g = (u: number, r = TORQUE_PACING_RAMP) => {
 const distance = (p: number, spans: readonly { start: number; end: number; multiplier: number }[]) =>
   p + spans.reduce((sum, s) => sum + (s.end - s.start) * (s.multiplier - 1) * g((p - s.start) / (s.end - s.start)), 0)
 
-it('keeps the whole shatter camera window on the 3.8x flat top without moving downstream joins', () => {
+it('keeps the whole shatter camera window on the 2.8x flat top and preserves downstream distances', () => {
   const shatter = TORQUE_PACING_SPANS.find((span) => span.id === 'shatter')!
-  expect(shatter).toMatchObject({ start: 0.42, end: 0.46, multiplier: 3.8 })
+  expect(shatter).toMatchObject({ start: 0.42, end: 0.46, multiplier: 2.8 })
   const [lo, hi] = BULLET_TIME_SHOT_SPECS.shatter.window
   for (const p of [lo, hi]) {
     const u = (p - shatter.start) / (shatter.end - shatter.start)
@@ -40,14 +40,15 @@ it('keeps the whole shatter camera window on the 3.8x flat top without moving do
   const h = 1e-7
   for (let i = 0; i <= 40; i++) {
     const p = lo + ((hi - lo) * i) / 40
-    expect(
-      (distance(p + h, TORQUE_PACING_SPANS) - distance(p - h, TORQUE_PACING_SPANS)) / (2 * h),
-    ).toBeGreaterThanOrEqual(plateau - 1e-6)
+    expect((distance(p + h, TORQUE_PACING_SPANS) - distance(p - h, TORQUE_PACING_SPANS)) / (2 * h)).toBeCloseTo(
+      plateau,
+      6,
+    )
   }
   // Retuning only the cracks/shatter pair shifts every later chapter by one constant and leaves the prefix alone.
   const alternative = TORQUE_PACING_SPANS.map((span) => ({
     ...span,
-    multiplier: span.id === 'cracks' ? 2 : span.id === 'shatter' ? 4 : span.multiplier,
+    multiplier: span.id === 'shatter' ? 3.8 : span.multiplier,
   }))
   for (const p of [0, 0.2, 0.395]) expect(distance(p, TORQUE_PACING_SPANS)).toBe(distance(p, alternative))
   const delta = distance(1, TORQUE_PACING_SPANS) - distance(1, alternative)
@@ -57,7 +58,7 @@ it('keeps the whole shatter camera window on the 3.8x flat top without moving do
 })
 
 it('lengthens selected physical spans by their authored factors, preserving the close distance', () => {
-  // Overlapping spans (cracks .36-.435 and shatter .42-.46) add their weights, so compare the full integral.
+  // Overlapping spans (cracks .395-.426 and shatter .42-.46) add their weights, so compare the full integral.
   for (const span of TORQUE_PACING_SPANS) {
     expect((physical(span.end) - physical(span.start)) * TORQUE_PACING_SCALE).toBeCloseTo(
       distance(span.end, TORQUE_PACING_SPANS) - distance(span.start, TORQUE_PACING_SPANS),
@@ -97,11 +98,11 @@ it('maintains a flat-top trapezoidal plateau and inverts monotone seeks with str
   expect(TORQUE_PACING_SPANS.find((span) => span.id === 'shatter')).toMatchObject({
     start: 0.42,
     end: 0.46,
-    multiplier: 3.8,
+    multiplier: 2.8,
   })
   expect(TORQUE_PACING_SPANS.find((span) => span.id === 'cracks')).toMatchObject({
     start: 0.395,
-    end: 0.435,
+    end: 0.426,
     multiplier: 1.5,
   })
   expect(TORQUE_PACING_SPANS.find((span) => span.id === 'ring')).toMatchObject({
@@ -148,10 +149,10 @@ it('maintains a flat-top trapezoidal plateau and inverts monotone seeks with str
     1 + TORQUE_PACING_SPANS.reduce((sum, span) => sum + (span.end - span.start) * (span.multiplier - 1), 0),
     12,
   )
-  expect(TORQUE_PACING_SCALE).toBeCloseTo(2.11990648, 8)
-  expect(TORQUE_SCROLL_VIEWPORTS * 100 * (TORQUE_PACING_SCALE - 1)).toBeCloseTo(4938.7875768, 6)
+  expect(TORQUE_PACING_SCALE).toBeCloseTo(2.07540648, 8)
+  expect(TORQUE_SCROLL_VIEWPORTS * 100 * (TORQUE_PACING_SCALE - 1)).toBeCloseTo(4742.5425768, 6)
   expect(readFileSync(new URL('./torque-wrench.css', import.meta.url), 'utf8')).toContain(
-    '--torque-pacing-extra: 4938.7875768vh;',
+    '--torque-pacing-extra: 4742.5425768vh;',
   )
 
   // Verify flat-top kernel constant derivative across interior [ramp, 1 - ramp]:
@@ -320,7 +321,7 @@ describe.each(NATIVE)('T6-C3 composed hob pacing at $name', ({ base, height, asp
 it.each(NATIVE)(
   'keeps every shaft-study span inside the shaft chapter and every earlier pixel independent of it at $name',
   ({ base }) => {
-    // The pre-retime prefix pixel budget was intentionally re-authored (shatter 3.8, ring 5.3). What
+    // The pre-retime prefix pixel budget was intentionally re-authored (shatter 2.8, ring 5.3). What
     // remains invariant is ownership: shaft-study spans start at the .62 chapter join and end before
     // the .815 cascade allocation, so neither earlier pixels nor the cascade-local derivation move.
     const STUDY = ['shaft', 'shaperWhip', 'materials', 'hobSeat', 'hobSwing', 'ignitionWhip']

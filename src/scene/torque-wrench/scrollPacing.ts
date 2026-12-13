@@ -6,10 +6,10 @@ export const CASCADE_PACING_MULTIPLIER = 24.095648
 export const TORQUE_PACING_SPANS = Object.freeze([
   // Compress the static registered-drawing / lamp-flicker / trace hold (0.265..0.395) from ~8.2 vp down to ~2.6 vp.
   Object.freeze({ start: 0.265, end: 0.395, multiplier: 0.45, id: 'drafting' }),
-  // Move 0.02 units of physical scroll from the pre-rupture crack approach
-  // into the shatter orbit, preserving total page length and downstream joins.
-  Object.freeze({ start: 0.395, end: 0.435, multiplier: 1.5, id: 'cracks' }),
-  Object.freeze({ start: 0.42, end: 0.46, multiplier: 3.8, id: 'shatter' }),
+  // Finish the crack ramp as the orbit reaches cruising speed. Overlapping
+  // plateaus used to require extra wheel travel just as the wrench emerged.
+  Object.freeze({ start: 0.395, end: 0.426, multiplier: 1.5, id: 'cracks' }),
+  Object.freeze({ start: 0.42, end: 0.46, multiplier: 2.8, id: 'shatter' }),
   // Rebalanced ring study [.46,.505]: reduced from 18x (35.5 vp) to 4.5x (~8.9 vp) with a flat-top kernel.
   Object.freeze({ start: 0.46, end: 0.505, multiplier: 5.3, id: 'ring' }),
   // Expand rushed collision beats so camera sweeps and mechanical separations breathe cleanly.

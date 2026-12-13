@@ -320,7 +320,11 @@ describe('drawing cache caller cancellation', () => {
         let internal!: AbortSignal
         vi.stubGlobal(
           'fetch',
-          vi.fn((_url, init: RequestInit) => {
+          vi.fn((url: string, init: RequestInit) => {
+            // The loader probes the bake evidence for its cache version before the container; answer
+            // it instantly so this test still measures the container fetch's own timeout.
+            if (String(url).endsWith('.evidence.json'))
+              return Promise.resolve(new Response(JSON.stringify({ cacheVersion: DRAWING_CACHE_VERSION })))
             internal = init.signal!
             if (phase === 'headers') return new Promise<Response>(() => {})
             return Promise.resolve({
@@ -408,7 +412,8 @@ describe('drawing precompute integrity', () => {
   })
 
   it('is on cache version 8 (reference font lettering) so a version-7 asset falls back to the live bake', async () => {
-    expect(DRAWING_CACHE_VERSION).toBe(8)
+    // 9: annotation content changed — part/assembly numbers removed from the sheet (owner 2026-12-12).
+    expect(DRAWING_CACHE_VERSION).toBe(9)
     const { data, layout } = fixture()
     const asset = await liveBake(data, layout)
     expect(await installDrawingPrecompute(data, layout, { ...asset, version: 7 })).toBe(false)
@@ -559,5 +564,55 @@ describe('drawing precompute integrity', () => {
     // A legacy v2 JSON payload reaching the v3 loader fails the version gate, not the parser.
     expect(await installDrawingPrecompute(data, layout, { ...asset, version: DRAWING_CACHE_VERSION - 1 })).toBe(false)
     expect(decodeDrawingPrecompute(new TextEncoder().encode(JSON.stringify(asset)))).toBeNull()
+  })
+})
+
+describe('stale shipped precompute download gate', () => {
+  // The container is multi-megabyte, so the loader reads the bake evidence beside it first. These
+  // cover the three outcomes: stale (skip the download), current (download), unusable manifest
+  // (fail open, download as before).
+  const manifestFor = (cacheVersion: unknown) =>
+    vi.fn(async (url: string) => {
+      if (url.endsWith('.evidence.json')) return new Response(JSON.stringify({ cacheVersion }))
+      return new Response(new Uint8Array([1, 2, 3]))
+    })
+
+  it('skips the container when the shipped evidence reports another cache version', async () => {
+    const { data, layout } = fixture()
+    const fetch = manifestFor(DRAWING_CACHE_VERSION - 1)
+    vi.stubGlobal('fetch', fetch)
+    expect(await prepareDrawingCache(data, layout)).toBe(false)
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(String(fetch.mock.calls[0][0])).toContain('.evidence.json')
+  })
+
+  it('fetches the container once the shipped evidence reports the current version', async () => {
+    const { data, layout } = fixture()
+    const fetch = manifestFor(DRAWING_CACHE_VERSION)
+    vi.stubGlobal('fetch', fetch)
+    await prepareDrawingCache(data, layout)
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(String(fetch.mock.calls[1][0])).toContain('.bin.gz')
+  })
+
+  it('fails open when the evidence is missing or unreadable', async () => {
+    for (const stub of [
+      vi.fn(async (url: string) =>
+        url.endsWith('.evidence.json') ? new Response('', { status: 404 }) : new Response(new Uint8Array([1])),
+      ),
+      vi.fn(async (url: string) =>
+        url.endsWith('.evidence.json') ? new Response('not json') : new Response(new Uint8Array([1])),
+      ),
+      vi.fn(async (url: string) => {
+        if (url.endsWith('.evidence.json')) return new Response(JSON.stringify({ status: 'verified' }))
+        return new Response(new Uint8Array([1]))
+      }),
+    ]) {
+      const { data, layout } = fixture()
+      vi.stubGlobal('fetch', stub)
+      await prepareDrawingCache(data, layout)
+      expect(stub).toHaveBeenCalledTimes(2)
+      vi.unstubAllGlobals()
+    }
   })
 })

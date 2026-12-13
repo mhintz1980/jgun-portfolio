@@ -250,7 +250,7 @@ export function RingInspection() {
           : progress > ringStory.entryWindow[0] && progress < ringStory.entryWindow[1])) && (
         <div className="ring-inspection-entry" style={{ visibility: state.active ? 'hidden' : 'visible' }}>
           <div>
-            <span>P003068 · Ring Switch</span>
+            <span>Ring Switch</span>
             <button
               data-story={ringStory.id}
               onClick={(event) => enterInspection(event.currentTarget, staticMode)}
@@ -260,7 +260,7 @@ export function RingInspection() {
             </button>
           </div>
           <div>
-            <span>P001835 · Input Shaft</span>
+            <span>Input Shaft</span>
             <button
               data-story={shaftStory.id}
               onClick={(event) => enterInspection(event.currentTarget, staticMode, shaftStory.id)}
@@ -285,7 +285,7 @@ export function RingInspection() {
             >
               <header>
                 <div>
-                  <p>{state.kind === 'ring' ? 'P003068' : 'P001835'} / MANUFACTURING</p>
+                  <p>Manufacturing study</p>
                   <h2 id="ring-inspection-title">{state.kind === 'ring' ? 'Ring Switch' : 'Input Shaft'}</h2>
                 </div>
                 <button ref={returnButton} onClick={exitInspection}>

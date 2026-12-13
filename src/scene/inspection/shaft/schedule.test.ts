@@ -7,7 +7,10 @@ import {
   CASCADE_TORQUE_PATH,
   CASCADE_UNIT_COUNT,
   FOS_PANEL_CUTOFF,
+  FOS_PANEL_INTRO,
+  FOS_PANEL_REVEAL,
   fosPanelOpacity,
+  fosPanelRevealOpacity,
   IGNITION_NORMAL_RATE,
   axialSlideProgress,
   createShaftSchedule,
@@ -484,5 +487,19 @@ describe('HUD torque-path tracker', () => {
     expect(fosPanelOpacity(FOS_PANEL_CUTOFF - 0.25)).toBeGreaterThan(0)
     expect(fosPanelOpacity(FOS_PANEL_CUTOFF)).toBe(0)
     expect(fosPanelOpacity(40)).toBe(0)
+  })
+  it('holds the FOS evidence panel until the warm FEA gradient arrives (owner review 2026-12-12)', () => {
+    // The gear-cutter sequence runs isolate -> shaping -> slow-exit -> recap, all before the
+    // materials beat; the panel must not be on screen for any of it.
+    const materials = shaftBeats.find((entry) => entry.id === 'materials')!
+    expect(FOS_PANEL_REVEAL).toBe(materials.start)
+    expect(FOS_PANEL_REVEAL).toBeGreaterThanOrEqual(shaftBeats.find((entry) => entry.id === 'recap')!.end)
+    expect(fosPanelOpacity(0)).toBe(0) // chapter entry / isolate
+    expect(fosPanelOpacity(materials.start - 0.1)).toBe(0) // cutter recap, last frame before
+    expect(fosPanelOpacity(FOS_PANEL_REVEAL)).toBe(0) // first warm frame: gradient starts, panel still out
+    expect(fosPanelRevealOpacity(FOS_PANEL_REVEAL + FOS_PANEL_INTRO / 2)).toBeCloseTo(0.5, 6)
+    expect(fosPanelOpacity(FOS_PANEL_REVEAL + 0.3)).toBeGreaterThan(0)
+    expect(fosPanelOpacity(FOS_PANEL_REVEAL + FOS_PANEL_INTRO)).toBe(1) // fully in with the scan
+    expect(fosPanelOpacity(Number.NaN)).toBe(0) // no clock: never claim the window is open
   })
 })

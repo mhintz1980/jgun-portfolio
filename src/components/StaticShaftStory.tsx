@@ -122,7 +122,7 @@ export function StaticShaftStory() {
           <div data-static-part="stage1-engagement">
             <ShaftStill
               id="stage1-engagement"
-              alt="Stage 1 carrier A000591 with four twelve-tooth P000247 planets seated over the ten-tooth input sun gear at full .250″ face engagement."
+              alt="Stage 1 carrier with four twelve-tooth planets seated over the ten-tooth input sun gear at full .250″ face engagement."
               caption="Stage 1 · axial approach and full tooth engagement"
             />
           </div>

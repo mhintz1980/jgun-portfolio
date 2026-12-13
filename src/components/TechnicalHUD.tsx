@@ -292,8 +292,9 @@ export function TechnicalHUD() {
             </p>
           </div>
 
-          <div className="mt-3 flex items-center justify-between border-t border-cyan-400/20 pt-2 font-mono text-[9px] text-cyan-400/60">
-            <span>OCCURRENCE: {hotspot.occurrence}</span>
+          <div className="mt-3 flex items-center justify-end border-t border-cyan-400/20 pt-2 font-mono text-[9px] text-cyan-400/60">
+            {/* Owner rule 2026-12-12: the CAD occurrence/part token is never shown; the lookup key
+                stays on the data record only. */}
             <span className="text-cyan-300/80">SCROLL TO RESUME FLIGHT ▸</span>
           </div>
         </div>

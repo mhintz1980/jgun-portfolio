@@ -344,12 +344,11 @@ export function TorqueInspectionOverlay() {
               aria-pressed={selected === hotspot.id}
               aria-expanded={selected === hotspot.id}
               aria-controls={`torque-part-${hotspot.id}`}
-              aria-label={`Focus ${hotspot.title}, ${hotspot.part}. ${hotspot.summary}`}
+              aria-label={`Focus ${hotspot.title}. ${hotspot.summary}`}
               onClick={() => select(selectedRef.current === hotspot.id ? null : hotspot.id)}
             >
               {hotspot.fcf && <Frame cells={hotspot.fcf} label={hotspot.fcfLabel} />}
               <strong className="torque-callout-name">{hotspot.title}</strong>
-              <span className="torque-hotspot-part">{hotspot.part}</span>
               <span className="torque-callout-note">{hotspot.summary}</span>
             </button>
             <div id={`torque-part-${hotspot.id}`} hidden={selected !== hotspot.id} className="torque-hotspot-detail">

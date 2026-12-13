@@ -5,6 +5,7 @@
 // DOM for pacing and static modes; in live mode it is hidden + inert and this component is
 // its complete visible equivalent, so chapter changes are announced politely here.
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { PageLink } from '../../shared/PageNav'
 import type { InspectionPlayback } from './inspectionPlayback'
 import { torqueLenisScrollTo } from './conductorRuntime'
 import { TORQUE_POSTER_CHAPTERS, type TorquePosterChapterId } from './posterMap'
@@ -20,6 +21,7 @@ import {
   CASCADE_TORQUE_PATH,
   FOS_PANEL_CUTOFF,
   FOS_PANEL_FADE,
+  FOS_PANEL_REVEAL,
   fosPanelOpacity,
   torquePathLitCount,
 } from '../inspection/shaft/schedule'
@@ -122,12 +124,17 @@ export function TorqueHUD({ store, playback }: { store: TorqueWrenchStore; playb
       live = false,
       lastPanel = -1
     // Owner 2026-11-05: the FEA evidence panel is gone before any Stage 1 planet moves toward the
-    // input shaft. Scrubbed by subject time (not wall clock), so a fast scroll cannot outrun it.
+    // input shaft. Owner review 2026-12-12: it also waits for the gear-cutter sequence to finish and
+    // appears only with the shaft's first warm FEA gradient (materials beat), never at chapter entry.
+    // Scrubbed by subject time (not wall clock), so a fast scroll cannot outrun either edge.
     const writePanel = (opacity: number) => {
       if (opacity === lastPanel || !techRef.current) return
       lastPanel = opacity
-      techRef.current.style.opacity = opacity === 1 ? '' : String(opacity)
-      techRef.current.style.visibility = opacity === 0 ? 'hidden' : ''
+      // Opacity carries the ramp; `data-shown` carries visibility (so the CSS base holds the panel
+      // hidden and out of the a11y tree until the first write, and the rail-sheet rule still wins).
+      techRef.current.style.opacity = String(opacity)
+      if (opacity === 0) delete techRef.current.dataset.shown
+      else techRef.current.dataset.shown = 'true'
     }
     const reset = () => {
       if (!live) return
@@ -142,16 +149,19 @@ export function TorqueHUD({ store, playback }: { store: TorqueWrenchStore; playb
       if (!active) {
         lastTime = -1
         reset()
-        writePanel(1)
+        // Hold the last panel state rather than forcing it visible: a missing sample is a load race,
+        // not evidence that the evidence window is open.
       } else {
         const time = Math.round(sample!.subjectTime * 15) / 15
         if (time !== lastTime) {
           lastTime = time
           writePanel(
             reduced?.matches
-              ? time < FOS_PANEL_CUTOFF - FOS_PANEL_FADE
-                ? 1
-                : 0
+              ? time < FOS_PANEL_REVEAL
+                ? 0
+                : time < FOS_PANEL_CUTOFF - FOS_PANEL_FADE
+                  ? 1
+                  : 0
               : Math.round(fosPanelOpacity(time) * 100) / 100,
           )
           sampleShaftScript(time, false, frame)
@@ -239,7 +249,11 @@ export function TorqueHUD({ store, playback }: { store: TorqueWrenchStore; playb
       <div className="torque-hud__scrim-edge" aria-hidden="true" />
       {/* Owner ruling 2026-11-03 (Stage 2): small fixed brand mast top-left, mono caps with
           the concept's gold; the WIP label keeps the top-right corner. */}
-      <p className="torque-hud__mast">studiomark</p>
+      <p className="torque-hud__mast">
+        <PageLink id="home" tier={store.getState().tier}>
+          studiomark
+        </PageLink>
+      </p>
       <p className="torque-hud__wip">Work in progress</p>
 
       <section className="torque-hud__caption" aria-live="polite" aria-label="Current chapter">
@@ -291,7 +305,8 @@ export function TorqueHUD({ store, playback }: { store: TorqueWrenchStore; playb
 
       {chapter === 'inspection' && (
         <aside className="torque-hud__tech" ref={techRef} aria-label="Inspection evidence">
-          <p className="torque-hud__tech-head">INSPECTION · INPUT SHAFT P001835</p>
+          {/* Owner rule 2026-12-12: no part or assembly numbers in viewer-facing text. */}
+          <p className="torque-hud__tech-head">INSPECTION · INPUT SHAFT</p>
           <ul className="torque-hud__tech-attempts">
             {TECH_ATTEMPTS.map((attempt) => (
               <li key={attempt.material}>

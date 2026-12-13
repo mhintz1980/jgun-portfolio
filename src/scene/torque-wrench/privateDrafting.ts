@@ -98,7 +98,7 @@ interface LabelMove {
 }
 export const LABEL_MOVES: Record<string, LabelMove> = {
   gearbox: {
-    lines: ['GEARBOX HOUSING', 'P000245 \u00b7 MULTI-STAGE PLANETARY'],
+    lines: ['GEARBOX HOUSING', 'MULTI-STAGE PLANETARY'],
     from: [-0.2277, -0.0749],
     elbowFrom: [-0.1817, -0.0749],
     to: [-0.2277, -0.0582],
@@ -106,7 +106,7 @@ export const LABEL_MOVES: Record<string, LabelMove> = {
     end: -0.2012,
   },
   clutch: {
-    lines: ['CLUTCH HOUSING', 'P000420 \u00b7 \u23002.525 H7/k6'],
+    lines: ['CLUTCH HOUSING', '\u23002.525 H7/k6'],
     from: [-0.2102, -0.1204],
     elbowFrom: [-0.1582, -0.1204],
     to: [-0.2102, -0.1096],
@@ -115,7 +115,7 @@ export const LABEL_MOVES: Record<string, LabelMove> = {
     gdtFrame: true,
   },
   ringSwitch: {
-    lines: ['RING SWITCH', 'P003068 \u00b7 2-SPEED'],
+    lines: ['RING SWITCH', '2-SPEED'],
     from: [-0.0832, -0.1414],
     elbowFrom: [-0.1322, -0.1414],
     to: [-0.1867, -0.1547],

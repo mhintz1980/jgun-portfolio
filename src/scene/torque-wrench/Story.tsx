@@ -20,12 +20,12 @@ export const CHAPTER_COPY: Record<TorquePosterChapterId, { title: string; lede: 
   mechanism: {
     title: 'Mechanism',
     lede: 'Two speeds, one ring.',
-    body: 'The ring switch (P003068) is diamond-knurled, then black-anodized for grip. A 120° turn selects Rundown or High Torque; detent grooves hold each mode. The OSHA Blue stripe marks Rundown and the OSHA Red stripe marks High Torque.',
+    body: 'The ring switch is diamond-knurled, then black-anodized for grip. A 120° turn selects Rundown or High Torque; detent grooves hold each mode. The OSHA Blue stripe marks Rundown and the OSHA Red stripe marks High Torque.',
   },
   inspection: {
     title: 'Inspection',
     lede: 'A stronger shaft starts with a different cut.',
-    body: 'Shaping the P001835 sun gear needed a cutter relief groove, and at that groove every steel tried (4140, 4340, C300) fell below FOS 1.0. Rotary hobbing needs no groove: a smooth 4340 blank, teeth held under .001″ TIR. Stage 1 then meshes and torque runs through all five stages.',
+    body: 'Shaping the input shaft sun gear needed a cutter relief groove, and at that groove every steel tried (4140, 4340, C300) fell below FOS 1.0. Rotary hobbing needs no groove: a smooth 4340 blank, teeth held under .001″ TIR. Stage 1 then meshes and torque runs through all five stages.',
   },
   close: {
     title: 'Assembly',
@@ -98,11 +98,11 @@ export function InspectionControl({ playback, live }: { playback?: InspectionPla
         hidden={!open}
       >
         <p>
-          Input shaft P001835 carries the 10-tooth sun gear from Detail B. Shaping it needed a relief groove for the
-          cutter, and that groove held the minimum FOS below 1.0 in 4140, 4340 and C300. Rotary hobbing needs no groove,
-          so the revised shaft keeps a smooth blank. After the runout check, the Stage 1 carrier (A000591) slides four
-          12-tooth P000247 planets onto the sun for full .250″ face width, and torque runs through the five stages to
-          the square drive. Gear speeds in this study are slowed for viewing.
+          The input shaft carries the 10-tooth sun gear from Detail B. Shaping it needed a relief groove for the cutter,
+          and that groove held the minimum FOS below 1.0 in 4140, 4340 and C300. Rotary hobbing needs no groove, so the
+          revised shaft keeps a smooth blank. After the runout check, the Stage 1 carrier slides its four 12-tooth
+          planets onto the sun for full .250″ face width, and torque runs through the five stages to the square drive.
+          Gear speeds in this study are slowed for viewing.
         </p>
         {live && (
           <div className="torque-inspection__playback">

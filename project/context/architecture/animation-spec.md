@@ -703,6 +703,12 @@ exported meshes (sliver triangles), not from geometry or material. Repair:
 weld by position, angle-weighted face normals within a 40° crease, azimuth
 snap of near-radial normals on surfaces of revolution; run once at load.
 **Residual:** the relief groove at 10.9 s remains visibly uneven after the repair.
+DOM evidence panel (`torque-wrench/schedule.ts` + `TorqueHUD`): the "Inspection evidence" box is a
+second, separate window from the in-scene panels — absent through the whole cutter sequence and
+revealed with the first warm FEA gradient at the materials beat start (subject 15.0 s, 0.6 s
+intro ramp), retired before Stage 1 mesh at 35.0 s exactly as before (owner ruling 2026-12-12). Both
+edges are scrubbed by the quantized subject clock, so a fast scroll or a direct seek cannot outrun
+them; `schedule.test.ts` pins the values and a browser sweep at .695-.830 verified the boundary.
 
 ## 6. Chapter 4 CAD dissolve (`src/shaders/CadTransitionShader.ts`)
 

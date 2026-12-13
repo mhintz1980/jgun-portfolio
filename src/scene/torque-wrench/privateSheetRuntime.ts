@@ -285,7 +285,7 @@ const deskFragment = /* glsl */ `
 ${WAVE_GLSL}
 ${NOISE_GLSL}
 ${PORTAL_PROFILE_GLSL}
-uniform vec3 uKey; uniform vec2 uSheetHalf;
+uniform vec3 uKey; uniform vec2 uSheetHalf; uniform float uLipOpacity;
 uniform float uContrast; uniform float uOpacity; uniform float uMode; uniform float uVellum; uniform float uLampPower;
 varying vec2 vPlane;
 void main() {
@@ -319,7 +319,7 @@ void main() {
   c *= 1.0 - 0.72 * (1.0 - smoothstep(-0.002, 0.03, sd));
   float r = length(p * vec2(0.62, 0.95));
   float fade = 1.0 - smoothstep(0.42, 1.05, r);
-  gl_FragColor = vec4(c * uContrast, fade);
+  gl_FragColor = vec4(c * uContrast, fade * uLipOpacity);
 }`
 
 export interface DrawingFrameInput {
@@ -337,6 +337,7 @@ export interface DrawingFrameInput {
 }
 
 export interface PrivateSheetRuntime {
+  readonly portalGroup: Group
   readonly group: Group
   /** Page-local presentation probes, published into the host-owned bake stats. */
   readonly stats: Record<string, number>
@@ -644,8 +645,9 @@ export function createPrivateSheetRuntime(
           vLipProfile = aLipProfile;
           float open = smoothstep(0.02, 0.22, uFracture);
           vec3 p = position;
-          p.xy = mix(aLipRoot, position.xy, open);
-          p.z = position.z * open + 0.00045 * open * sin(aLipProfile.x * 3.14159265) * (0.45 + 0.55 * aLipProfile.y);
+          float flap = smoothstep(.28,.76,aLipProfile.y);
+          p.xy = mix(aLipRoot, position.xy, open * (1.1 + .86*flap));
+          p.z = position.z * open * (1.0 + 1.65*flap) + 0.00045 * open * sin(aLipProfile.x * 3.14159265) * (0.45 + 0.55 * aLipProfile.y);
           p.z += paperDisplacement(p.xy);
           gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
         fragmentShader: `uniform float uLipOpacity; uniform float uFracture; uniform float uLampPower; uniform float uPortalLight; uniform vec3 uPaper;
@@ -655,20 +657,24 @@ export function createPrivateSheetRuntime(
           if (open <= 0.001) discard;
           float across = vLipProfile.x;
           float tear = vLipProfile.y;
-          vec3 n = normalize(vLipNormal);
+          vec3 n = normalize(vLipNormal + vec3(.32*sin(vLip.x*1420.+vLip.y*973.),0.,0.));
           float light = .48 + .58 * max(0.0, dot(n, normalize(vec3(-.36,.52,.77))));
           float grain = fract(sin(dot(vLip.xy, vec2(179231.0,91713.0))) * 43758.5453);
           float fibre = fract(sin(dot(floor(vLip.xy * 1850.0), vec2(127.1,311.7))) * 43758.5453);
-          float deckle = 0.72 + 0.28 * tear - 0.16 * (fibre - 0.5);
+          float deckle = 0.73 + 0.27 * tear - 0.2 * (fibre - 0.5);
           float feather = 1.0 - smoothstep(deckle - 0.18, deckle + 0.04, across);
           if (feather <= 0.01) discard;
           // Vellum stock with exposed pale inner core fibre, dark root peel crease and cyan under-bleed.
           vec3 stock = mix(uPaper * vec3(1.16, 1.08, 0.92), uPaper * vec3(0.86, 0.77, 0.62), smoothstep(0.18, 0.82, across));
           float rootShadow = 1.0 - 0.46 * exp(-pow((across - 0.82) / 0.15, 2.0));
           vec3 c = stock * light * rootShadow * (0.88 + 0.12 * grain + 0.09 * (fibre - 0.5));
-          c *= 0.56 + 0.44 * uLampPower;
+          c *= 0.74 + 0.26 * uLampPower;
           c += vec3(0.38, 0.25, 0.12) * (1.0 - smoothstep(0.0, 0.58, across)) * uPortalLight * 0.68;
-          c += vec3(0.22, 0.64, 0.96) * uPortalLight * exp(-across * 6.5) * 0.62;
+          // Luminous inner cut with a blue penumbra and a ragged hot core.
+          float seam = across * (0.75 + tear * .65);
+          float charge = open * (.65 + .85 * uPortalLight);
+          c = mix(c, vec3(.035,.17,.38), .82 * exp(-seam*5.));
+          c += charge * (vec3(.04,.52,1.5)*exp(-seam*7.) + vec3(.64,1.12,1.58)*(1.-smoothstep(.04,.16,seam)));
           gl_FragColor = vec4(c, uLipOpacity * feather * smoothstep(0.02, 0.06, uFracture)); }`,
       }),
     )
@@ -716,6 +722,7 @@ export function createPrivateSheetRuntime(
     )
 
     return {
+      portalGroup: portal.group,
       group,
       stats,
       dispose,

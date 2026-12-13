@@ -5,7 +5,6 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ComponentType } from 'react'
 import { releaseFade } from '../../shared/pageFade'
 import { createTorqueWrenchStore } from '../../state/torqueWrenchStore'
-import { PrivatePageNav } from './PrivatePageNav'
 import Poster from './Poster'
 import { SceneBoundary } from './SceneBoundary'
 import { runSceneLifecycle } from './sceneLifecycle'
@@ -75,17 +74,8 @@ export function TorqueWrenchPage({ store }: TorqueWrenchPageProps) {
       <a className="torque-skip" href="#torque-story">
         Skip to story
       </a>
-      <header className="torque-header">
-        <PrivatePageNav tier={tier} variant="header" />
-        <div className="torque-hero">
-          <p className="torque-hero__eyebrow">Case study 01 · Work in progress</p>
-          <h1 className="torque-hero__title">Industrial Torque Wrench</h1>
-          <p className="torque-hero__intro">
-            Five chapters: drafting breaks through into mechanism, inspection, and close.
-          </p>
-        </div>
-      </header>
       <main className="torque-main">
+        <h1 className="torque-sr">Pneumatic Torque Wrench</h1>
         {!posterLayer && <TorquePreloader />}
         <div className="torque-stage" data-torque-stage={stage} aria-hidden="true">
           {SceneComponent && sceneStatus === 'ready' && !posterLayer && (
@@ -98,13 +88,9 @@ export function TorqueWrenchPage({ store }: TorqueWrenchPageProps) {
         <Story playback={playback} live={stage === 'scene'} />
         {stage === 'scene' && <TorqueHUD store={store} playback={playback} />}
       </main>
-      <footer className="torque-footer">
-        <PrivatePageNav tier={tier} variant="endcard" />
-        <p className="torque-colophon">
-          Work in progress. Pneumatic Torque Wrench. The five-chapter story runs from drafting and breakthrough into
-          mechanism, inspection, and close.
-        </p>
-      </footer>
+      {/* Owner review 2026-12-12: the previous end card — site nav row + colophon — is removed
+          outright. It sat under the fixed HUD in the closing frames and read as a second, older
+          HUD. Page navigation returns as HUD controls; see the follow-up note in TODO.md. */}
     </div>
   )
 }

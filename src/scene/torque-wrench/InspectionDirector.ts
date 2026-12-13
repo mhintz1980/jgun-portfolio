@@ -966,7 +966,13 @@ export function samplePrivateRingCamera(
   const a = RING_CAMERA_KNOTS[i]
   const b = RING_CAMERA_KNOTS[i + 1]
   const u = smooth01((p - a.progress) / (b.progress - a.progress))
-  const azimuth = lerp(a.azimuth, b.azimuth, u)
+  // Keep angular momentum through the intermediate dolly key. Independent
+  // eases on either side used to bring the entire orbit to rest at .481.
+  const [contact, release] = BULLET_TIME_SHOT_SPECS.ringSwitch.window
+  const azimuth =
+    p >= contact && p <= release
+      ? 2.7 + BULLET_TIME_SHOT_SPECS.ringSwitch.cameraSweepDeg * DEG * smooth01((p - contact) / (release - contact))
+      : lerp(a.azimuth, b.azimuth, u)
   const elevation = lerp(a.elevation, b.elevation, u)
   const scaledDistance =
     Math.max(0.28, distance) * Math.max(1, 0.8 / aspect) * lerp(a.distanceScale, b.distanceScale, u)

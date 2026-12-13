@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { TorqueWrenchBeat } from './beatTimeline'
 import { createTorqueWrenchStore } from '../../state/torqueWrenchStore'
 import {
@@ -240,6 +240,23 @@ function makeStore(faultStage: RuntimeFaultStage | null = null) {
 }
 
 describe('torque wrench conductor runtime', () => {
+  it('ticks the orbit after Lenis without adding a store subscription and cleans it up once', () => {
+    const fixture = makeRuntimeDeps()
+    const store = makeStore()
+    const orbit = {
+      tick: vi.fn(() => expect(fixture.lenisInstances[0].rafCalls).toEqual([1000])),
+      cancel: vi.fn(),
+      dispose: vi.fn(),
+    }
+    const handle = createTorqueScrollConductor({ store, ...fixture.deps, installOrbit: () => orbit })
+    fixture.ticker.emit(1)
+    expect(orbit.tick).toHaveBeenCalledOnce()
+    expect(store.getConductorDiagnostics().storeLifecycleSubscriptions).toBe(1)
+    handle.dispose()
+    handle.dispose()
+    expect(orbit.dispose).toHaveBeenCalledOnce()
+  })
+
   it('creates one native input owner, one ticker callback, and one global trigger', () => {
     const fixture = makeRuntimeDeps()
     const store = makeStore()

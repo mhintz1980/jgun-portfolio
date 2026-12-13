@@ -14,6 +14,8 @@ export type TorqueFcfCell =
   | { readonly kind: 'datum'; readonly text: string }
 
 export const TORQUE_HOTSPOTS = [
+  // `part` is the internal CAD identity for maintenance only (owner rule 2026-12-12: no part or
+  // assembly number is ever rendered or announced — callouts show title, summary, detail and FCF).
   {
     id: 'clutch-housing',
     title: 'Clutch Housing',
@@ -61,7 +63,7 @@ export const TORQUE_HOTSPOTS = [
     part: 'P000247 · A000592',
     summary: 'Total runout < .001″ TIR · ISO 1328 Grade A6',
     detail:
-      'The second-stage P000247 planet belongs to A000592, with carrier cage P001837. All gears were cut in house. Total runout below .001 inch and ISO 1328 Grade A6 define the precision requirement.',
+      'The second-stage planet sits in its own carrier cage. All gears were cut in house. Total runout below .001 inch and ISO 1328 Grade A6 define the precision requirement.',
     // Exploded drivetrain (verifier checkpoints .905/.925); also needs explode > .65.
     window: [0.875, 0.938],
     fcf: [
