@@ -166,28 +166,28 @@ vec3 evaluateSurfaceShockwave(vec2 p, float fracture, float waveTime, out float 
   float angle = atan(d.y, d.x);
   float azMod = 1.0 + 0.045 * sin(angle * 3.0 - 0.6) + 0.025 * cos(angle * 5.0 + 1.1);
   float rEff = r * azMod;
-  // Primary blast front: at fracture = 0.49 (orbit start), radius is ~0.34 m (caught right outside the hole);
-  // across the 360° bullet-time orbit (fracture 0.49 -> 0.81), creeps from 0.34 m to 0.48 m;
-  // after bullet-time ends, blasts out past 1.15 m.
-  float rFront1 = 0.13 + 0.43 * prog + 0.28 * prog * prog;
-  float rFront2 = 0.08 + 0.29 * prog + 0.18 * prog * prog;
-  float rFront3 = 0.04 + 0.18 * prog + 0.11 * prog * prog;
-  float w1 = 0.024 + 0.016 * prog;
-  float w2 = 0.016 + 0.012 * prog;
-  float w3 = 0.012 + 0.009 * prog;
+  // Primary blast front: at fracture = 0.49 (orbit start), radius is ~0.45 m (caught right outside the hole);
+  // across the 360° bullet-time orbit (fracture 0.49 -> 0.81), creeps from 0.45 m to 0.75 m;
+  // after bullet-time ends, blasts out past 1.4 m.
+  float rFront1 = 0.17 + 0.62 * prog + 0.46 * prog * prog;
+  float rFront2 = 0.11 + 0.42 * prog + 0.30 * prog * prog;
+  float rFront3 = 0.06 + 0.26 * prog + 0.18 * prog * prog;
+  float w1 = 0.034 + 0.026 * prog;
+  float w2 = 0.024 + 0.016 * prog;
+  float w3 = 0.016 + 0.012 * prog;
   float d1 = (rEff - rFront1) / w1;
   float d2 = (rEff - rFront2) / w2;
   float d3 = (rEff - rFront3) / w3;
   float ring1 = exp(-d1 * d1);
   float ring2 = exp(-d2 * d2) * 0.72;
   float ring3 = exp(-d3 * d3) * 0.45;
-  float wake = exp(-max(0.0, rFront1 - rEff) * 6.0) * step(rEff, rFront1) * 0.34;
-  float env = smoothstep(0.0, 0.06, fracture) * (1.0 - smoothstep(1.35, 1.92, prog));
+  float wake = exp(-max(0.0, rFront1 - rEff) * 6.0) * step(rEff, rFront1) * 0.45;
+  float env = smoothstep(0.0, 0.06, fracture) * (1.0 - smoothstep(1.45, 2.05, prog));
   // Physical pressure wave vertical ripple on the vellum stock:
-  rippleZ = (ring1 * sin(d1 * 2.4) * 0.0095 + ring2 * cos(d2 * 2.1) * 0.005) * env;
+  rippleZ = (ring1 * sin(d1 * 2.4) * 0.020 + ring2 * cos(d2 * 2.1) * 0.010) * env;
   float core = pow(ring1, 2.0) + 0.65 * pow(ring2, 2.2) + 0.4 * pow(ring3, 2.4);
   vec3 col = mix(vec3(0.08, 0.48, 1.0), vec3(0.76, 0.96, 1.0), clamp(core, 0.0, 1.0));
-  return col * (ring1 * 1.45 + ring2 * 0.92 + ring3 * 0.55 + wake) * env;
+  return col * (ring1 * 2.2 + ring2 * 1.25 + ring3 * 0.75 + wake) * env;
 }
 `
 
@@ -328,7 +328,7 @@ void main() {
   // Breakthrough shockwave pressure ring across the vellum stock & grazing shard edges:
   float shockRipple = 0.0;
   vec3 shockGlow = evaluateSurfaceShockwave(p, uFracture, uWaveTime, shockRipple);
-  c += shockGlow * (uFragment > 0.5 ? 0.42 : 0.95);
+  c += shockGlow * (uFragment > 0.5 ? 0.55 : 1.25);
   gl_FragColor = vec4(c * uContrast, 1.0);
 }`
 
@@ -341,8 +341,10 @@ const deskFragment = /* glsl */ `
 ${WAVE_GLSL}
 ${NOISE_GLSL}
 ${PORTAL_PROFILE_GLSL}
+${SHOCKWAVE_GLSL}
 uniform vec3 uKey; uniform vec2 uSheetHalf; uniform float uLipOpacity;
 uniform float uContrast; uniform float uOpacity; uniform float uMode; uniform float uVellum; uniform float uLampPower;
+uniform float uFracture; uniform float uWaveTime;
 varying vec2 vPlane;
 void main() {
   if (uMode > 0.5) discard;
@@ -375,6 +377,10 @@ void main() {
   c *= 1.0 - 0.72 * (1.0 - smoothstep(-0.002, 0.03, sd));
   float r = length(p * vec2(0.62, 0.95));
   float fade = 1.0 - smoothstep(0.42, 1.05, r);
+  // The blast wave keeps travelling across the desk after it leaves the stock.
+  float deskRipple = 0.0;
+  vec3 deskShock = evaluateSurfaceShockwave(p, uFracture, uWaveTime, deskRipple);
+  c += deskShock * 0.9;
   gl_FragColor = vec4(c * uContrast, fade * uLipOpacity);
 }`
 
@@ -556,7 +562,10 @@ export function createPrivateSheetRuntime(
     })
     const deskMaterial = material({
       uniforms: u,
-      vertexShader: planeVertex.replace('p.z += paperDisplacement(vPlane) * uDisplace;', ''),
+      vertexShader: planeVertex.replace(
+        'p.z += (paperDisplacement(vPlane) + rippleZ * (1.0 - uFragment)) * uDisplace;',
+        '',
+      ),
       fragmentShader: deskFragment,
       transparent: true,
       depthWrite: false,
