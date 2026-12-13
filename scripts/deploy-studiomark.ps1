@@ -38,6 +38,30 @@ try {
   Invoke-Step 'tests' { npm test -- --maxWorkers=1 }
   Invoke-Step 'build' { npm run build }
 
+  # The public homepage is proto/merged overlaid on the build (same contract as
+  # scripts/deploy-home-proto.sh). `npm run build` alone emits the older Vite homepage, and
+  # deploying without this overlay replaced the live reticle homepage on 2026-12-12
+  # (deployment 062d15aa, corrected by 4da833b1). Keep the overlay here.
+  $proto = Join-Path $root 'proto\merged'
+  $homeDist = Join-Path $dist 'home'
+  if (-not (Test-Path (Join-Path $proto 'main.js'))) { throw 'proto/merged homepage source is missing' }
+  Copy-Item -Path (Join-Path $proto '*') -Destination $homeDist -Recurse -Force
+  $homeIndex = Get-Content (Join-Path $proto 'index.html') -Raw -Encoding UTF8
+  $homeIndex = $homeIndex.Replace(
+    '<meta name="robots" content="noindex">',
+    '<meta name="robots" content="index, follow">' + "`n" + '<link rel="canonical" href="https://studiomark.dev/home/">'
+  )
+  $homeIndex = [regex]::Replace(
+    $homeIndex,
+    '<meta name="description" content="[^"]*">',
+    '<meta name="description" content="Mark Hintz, mechanical designer and systems builder: precision tooling, industrial pump packages, and the tools around the CAD.">'
+  )
+  [IO.File]::WriteAllText((Join-Path $homeDist 'index.html'), $homeIndex, (New-Object System.Text.UTF8Encoding($false)))
+  # Fail closed if the overlay did not land: the homepage must carry the reticle theme token.
+  if (-not (Select-String -Path (Join-Path $homeDist 'index.html') -Pattern '--reticle-ink' -Quiet)) {
+    throw 'dist/home/index.html is missing the reticle homepage overlay — refusing to deploy.'
+  }
+
   # Belt and braces on top of the node gate: these two must hold even if the gate script changes.
   foreach ($page in @('index.html', 'home\index.html', 'torque-wrench\index.html', 'quiet-machine\index.html')) {
     if (-not (Test-Path (Join-Path $dist $page))) { throw "build did not produce dist/$page" }

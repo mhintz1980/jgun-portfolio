@@ -2,11 +2,20 @@
 
 ## December 12, 2026 torque-wrench release
 
-Cloudflare Pages production `062d15aa-b64a-456d-982a-21caca586f91` is serving
-[studiomark.dev/torque-wrench](https://www.studiomark.dev/torque-wrench/) from clean source
-`d45c8091` on `main` (production branch metadata `main`). Rollback target is
+Cloudflare Pages production `4da833b1-af69-44dc-bbe4-27404be19db8` serves both the torque-wrench
+work and the reticle homepage from `main` (`464bb17b`; code `d45c8091`). It supersedes
+`062d15aa-b64a-456d-982a-21caca586f91`, which shipped the torque work correctly but replaced the
+live homepage with the older Vite one (see the regression note below). Rollback target is
 `c8f1c55a-61b1-43ed-8606-450697837c01` (source `7ac6f8f`, six days old).
 
+- **Regression and fix (2026-12-12).** The public homepage is `proto/merged/` overlaid on the
+  build by `scripts/deploy-home-proto.sh`; `npm run build` alone emits the older Vite homepage from
+  `home/index.html`. The first deploy (`062d15aa`) used `scripts/deploy-studiomark.ps1`, which did
+  not apply the overlay, so `/home/` fell back to the older homepage with no reticle for roughly
+  twenty minutes. The corrected deployment restores the exact previous homepage (byte-identical
+  `home/index.html`, 21,458 B, and `home/main.js`) while keeping the v9 torque build. The standard
+  deploy script now applies the overlay itself and fails closed if the reticle theme token is
+  missing from `dist/home/index.html`.
 - **Owner approval.** After reviewing the local build on the `:5173` dev server, Mark said
   "Looks good" and authorised the deploy ("go ahead and deploy it"). That closes his review of the
   2026-12-12 visual pass and the three owner rulings as shipped here. It is not a claim of final
@@ -15,16 +24,16 @@ Cloudflare Pages production `062d15aa-b64a-456d-982a-21caca586f91` is serving
   evidence-panel window, the part-number purge on every readable surface (including the baked
   sheet), and the end-card deletion. `DRAWING_CACHE_VERSION` stays 9 and the shipped container now
   matches it, so the fast path is active again.
-- **Checks before upload.** `scripts/deploy-studiomark.ps1 -SkipSync` ran typecheck, the full suite
-  (137 files / 1,597 tests with `--maxWorkers=1`), the production build, and the launch gate
-  (176 files, 101.71 MB, 53 required present, zero M249, zero armament 3D, all ≤ 24 MiB). The upload
-  added 13 files; 162 were already present.
-- **Live verification.** Apex `studiomark.dev` 301s to `www`; `/torque-wrench/` returns 200 and
-  serves `assets/torque-wrench-CGgbD1wZ.js`; `/drawing/jgun-sheet-v2.evidence.json` returns
-  `cacheVersion: 9`, `status: "verified"`; the live container is byte-identical to the committed
-  asset (SHA-256 `54e9af31ae5513c484be0ad67c9fcd927718a70723543268ddbb8d927c2d7355`);
-  `/home/` (44,935 B) and `/quiet-machine/` both 200. No `home/` source changed between `7ac6f8f`
-  and `d45c8091`, so the homepage is unchanged.
+- **Checks before upload.** Typecheck, the full suite (137 files / 1,597 tests with
+  `--maxWorkers=1`), the production build, the homepage overlay, and the launch gate (3,078 files,
+  183.86 MB, 53 required present, zero M249, zero armament 3D, all ≤ 24 MiB). The corrected upload
+  added no new bytes (3,077 already present).
+- **Live verification.** Apex `studiomark.dev` 301s to `www`; `/home/` is byte-identical to the
+  previous reticle homepage (`--reticle-ink` present, `home/main.js` matches `proto/merged`);
+  `/torque-wrench/` returns 200 with `assets/torque-wrench-CGgbD1wZ.js`;
+  `/drawing/jgun-sheet-v2.evidence.json` returns `cacheVersion: 9`, `status: "verified"`; the live
+  container is byte-identical to the committed asset (SHA-256
+  `54e9af31ae5513c484be0ad67c9fcd927718a70723543268ddbb8d927c2d7355`); `/quiet-machine/` 200.
 - **Not claimed.** Sustained 60 fps, real-phone behaviour, the narrow/phone Inspection cascade
   framing (JG-040 follow-up), and any acceptance of deferred HUD/navigation work.
 

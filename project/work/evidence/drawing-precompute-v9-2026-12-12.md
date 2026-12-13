@@ -83,16 +83,20 @@ contract — exit 0. Run once before and once after removing the test guard.
 
 ## Deployment
 
-Deployed 2026-12-12 as Cloudflare Pages production `062d15aa-b64a-456d-982a-21caca586f91`
-(`https://062d15aa.jgun-portfolio.pages.dev`, production branch `main`, source `d45c8091`) after Mark
-reviewed the local `:5173` build and said "Looks good" / "go ahead and deploy it". The upload ran
-through `scripts/deploy-studiomark.ps1 -SkipSync` (typecheck, 137 files / 1,597 tests with
-`--maxWorkers=1`, production build, launch gate: 176 files, 101.71 MB, zero M249, zero armament 3D,
+Deployed 2026-12-12 as Cloudflare Pages production `4da833b1-af69-44dc-bbe4-27404be19db8`
+(`https://4da833b1.jgun-portfolio.pages.dev`, production branch `main`, source `464bb17b`, code
+`d45c8091`) after Mark reviewed the local `:5173` build and said "Looks good" / "go ahead and deploy
+it". The first upload, `062d15aa`, shipped the torque work correctly but replaced the reticle
+homepage because the standard deploy script did not apply the `proto/merged` homepage overlay; the
+corrected deployment restores the exact previous homepage (byte-identical `home/index.html`) and the
+script now applies the overlay and fails closed without it. The upload ran through
+`scripts/deploy-studiomark.ps1 -SkipSync` (typecheck, 137 files / 1,597 tests with `--maxWorkers=1`,
+production build, homepage overlay, launch gate: 3,078 files, 183.86 MB, zero M249, zero armament 3D,
 all ≤ 24 MiB). Live verification: `www.studiomark.dev/torque-wrench/` returns 200 with
 `assets/torque-wrench-CGgbD1wZ.js`; the evidence endpoint returns `cacheVersion: 9`,
 `status: "verified"`; the served container is byte-identical to the committed asset
-(SHA-256 `54e9af31…`); `/home/` and `/quiet-machine/` return 200. Rollback target is
-`c8f1c55a-61b1-43ed-8606-450697837c01` (source `7ac6f8f`).
+(SHA-256 `54e9af31…`); `/home/` is byte-identical to the previous reticle homepage; `/quiet-machine/`
+returns 200. Rollback target is `c8f1c55a-61b1-43ed-8606-450697837c01` (source `7ac6f8f`).
 
 ## Not claimed
 
