@@ -104,10 +104,15 @@ vault `06-AI-Agents/plan-tooling-manifests.md`. Example: the JG-044 Chapter 04 p
   with the new surface rather than adding an exception.
 - **The drawing sheet is a baked precompute.** Bumping `DRAWING_CACHE_VERSION` (drawingCache.ts)
   orphans the shipped `public/drawing/jgun-sheet-v2.bin.gz` until
-  `node scripts/precompute-drawing.mjs http://localhost:5173` regenerates it with real Chrome/GPU;
-  until then the page live-bakes. The loader reads the 4.7 KB `*.evidence.json` beside the container
-  first and skips the multi-megabyte download when its `cacheVersion` does not match, so an orphaned
-  container never costs visitors bytes. Evidence: `project/work/evidence/torque-orbit-2026-12-12.md`.
+  `node scripts/precompute-drawing.mjs http://localhost:5173/torque-wrench/` regenerates it with real
+  Chrome/GPU (the sheet ships on the private page; the site root redirects to `/home/` and never bakes
+  it, and the script's readiness signal is the private runtime's `torque-sheet-ready`, not the legacy
+  `__sheetStats`); until then the page live-bakes. The loader reads the 4.7 KB `*.evidence.json`
+  beside the container first and skips the multi-megabyte download when its `cacheVersion` does not
+  match, so an orphaned container never costs visitors bytes. On the private page `stats.precomputed`
+  is 0 by design (private content is mapped after the cached composition); `basePrecomputed` is the
+  installed-container signal. Evidence: `project/work/evidence/torque-orbit-2026-12-12.md` and
+  `project/work/evidence/drawing-precompute-v9-2026-12-12.md`.
 - Spec §5 tables, README ladder, and both rig skills' tables hardcode the ladder —
   update them in the SAME commit as any behavior change.
 - NEVER regenerate `public/models/m249-transformed.glb` with a bare

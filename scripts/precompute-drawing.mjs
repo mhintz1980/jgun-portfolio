@@ -1,4 +1,8 @@
 // Run against a fresh Vite development server: node scripts/precompute-drawing.mjs [URL]
+// The sheet ships on the private torque-wrench page, so the base URL must be that page
+// (http://localhost:5173/torque-wrench/). The site root redirects to /home/, which never bakes
+// the sheet. The legacy DrawingLinework page that first published window.__sheetStats is no
+// longer routed; the private runtime publishes `torque-sheet-ready` and window.__torqueWorld.
 // Uses the actual rest-pose snapshot and actual WebGL HLR; never transforms the source GLB.
 import { chromium } from 'playwright'
 import { launchConfig } from './lib/browser-launch.mjs'
@@ -7,7 +11,7 @@ import { gzipSync } from 'node:zlib'
 import { cpus, platform, release } from 'node:os'
 import { encodeDrawingPrecompute } from '../src/scene/drawing/sheet/drawingCodec.ts'
 
-const url = new URL(process.argv[2] ?? 'http://localhost:5173')
+const url = new URL(process.argv[2] ?? 'http://localhost:5173/torque-wrench/')
 url.searchParams.delete('drawingCache')
 const liveUrl = new URL(url)
 liveUrl.searchParams.set('drawingCache', 'bypass')
@@ -32,29 +36,38 @@ try {
 
 // Capture the first stats publication inside the page, not time spent later exporting JSON.
 // This is drawing-bake readiness, not proof that fonts/GPU/first visible frame are ready.
+// The private runtime dispatches `torque-sheet-ready` from the bake completion; the snapshot
+// poll covers a publication that lands before the listener is attached (remount/HMR).
 async function makePage(context) {
   const page = await context.newPage()
   await page.addInitScript(() => {
+    const publish = (stats) => {
+      if (window.__precomputeReady || !(stats?.segments > 0)) return
+      window.__precomputeReady = { navigationToSheetStatsMs: performance.now(), stats: { ...stats } }
+    }
+    window.addEventListener('torque-sheet-ready', (event) => publish(event.detail?.stats))
     const poll = () => {
-      if (window.__sheetStats?.segments > 0) {
-        window.__precomputeReady = { navigationToSheetStatsMs: performance.now(), stats: { ...window.__sheetStats } }
-      } else requestAnimationFrame(poll)
+      if (window.__precomputeReady) return
+      publish(window.__sheetStats ?? window.__torqueWorld?.snapshot?.().sheet?.stats)
+      requestAnimationFrame(poll)
     }
     requestAnimationFrame(poll)
   })
   return page
 }
-async function measure(page, target, expectedPrecomputed, reload = false) {
+async function measure(page, target, expectedBasePrecomputed, reload = false) {
   if (reload) await page.reload({ waitUntil: 'domcontentloaded', timeout: 120000 })
   else await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 120000 })
   await page.waitForFunction(() => !!window.__precomputeReady, null, { timeout: 120000 })
   const result = await page.evaluate(() => ({ ...window.__precomputeReady, devicePixelRatio }))
-  if (result.stats.precomputed !== expectedPrecomputed) {
-    throw new Error(
-      `Expected precomputed=${expectedPrecomputed}, got ${result.stats.precomputed}; check server asset freshness`,
-    )
+  // The private sheet applies `applyPrivateSheetContent` after the cached composition, so
+  // `stats.precomputed` is deliberately 0 there; `basePrecomputed` is the honest installed
+  // signal (the frozen container supplied the base composition).
+  const base = result.stats.basePrecomputed ?? result.stats.precomputed
+  if (base !== expectedBasePrecomputed) {
+    throw new Error(`Expected basePrecomputed=${expectedBasePrecomputed}, got ${base}; check server asset freshness`)
   }
-  if (!expectedPrecomputed && result.stats.cacheHit)
+  if (!expectedBasePrecomputed && result.stats.cacheHit)
     throw new Error('Live baseline unexpectedly reused an in-memory sheet')
   return result
 }
@@ -128,7 +141,7 @@ try {
       ...options,
     },
     method:
-      'One sample each: fresh-context live bake with cache bypass; fresh-context precompute load; same-context precompute reload. Timing ends at first sheet-stats publication (not first visible frame). Browser/GPU process and Vite server are shared and may be warm. HTTP cache behavior on reload is server-dependent. No claim of OS/disk/GPU-cold timing.',
+      'One sample each: fresh-context live bake with cache bypass; fresh-context precompute load; same-context precompute reload. Timing ends at first sheet-stats publication (torque-sheet-ready / snapshot, not first visible frame). The private page reports precomputed=0 by design after private content mapping; basePrecomputed identifies container use. Browser/GPU process and Vite server are shared and may be warm. HTTP cache behavior on reload is server-dependent. No claim of OS/disk/GPU-cold timing.',
     coldLive,
     coldPrecomputed,
     warmReload,
