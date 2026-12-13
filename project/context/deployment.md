@@ -1,5 +1,29 @@
 # Deployment — studiomark.dev Runbook (JG-019)
 
+## December 13, 2026 debris-field release
+
+Cloudflare Pages production `16c4aca7-0671-4c54-8f04-ad6301b9dfca` serves the 360° debris field and
+the enlarged breakthrough shockwave from `main` at `8b78d9c2` (code `f2d89369`). Rollback target is
+`4da833b1-af69-44dc-bbe4-27404be19db8`.
+
+- **What shipped.** The Nov `feat/torque-debris-field` work extracted onto main: 214-fragment rupture
+  (band 110–320, target 156) in a 360° authored dome with near-miss, sightline and vanguard strata,
+  and the triple-ring shockwave on stock and desk. Owner asked for a bigger wave; the front starts at
+  0.45 m and keeps travelling across the walnut desk. Metrology bench, portal lightning and the
+  showreel lane stayed out.
+- **Deploy path.** `scripts/deploy-studiomark.ps1 -SkipSync` — now the only sanctioned path. It ran
+  typecheck, 137 files / 1,598 tests (`--maxWorkers=1`), the build, the `proto/merged` homepage
+  overlay with its fail-closed reticle check, and the launch gate (3,078 files, 183.87 MB, 53
+  required, zero M249, zero armament 3D, all ≤ 24 MiB). Upload added 3 files; 3,074 already present.
+- **Live verification.** `/home/` is byte-identical to the reticle page (21,458 B, `--reticle-ink`
+  present) and `home/main.js` matches `proto/merged/main.js`; `/torque-wrench/` serves the new
+  bundle and the `Scene` chunk contains `uShockCenter` / `evaluateSurfaceShockwave`;
+  `/drawing/jgun-sheet-v2.evidence.json` still returns `cacheVersion: 9`, `status: "verified"`.
+  This is the first release where the homepage overlay was applied by the standard script rather
+  than by hand, so the 2026-12-12 regression cannot repeat through the documented path.
+- **Not claimed.** Owner visual acceptance of the debris field and the wave size; portal lightning
+  (port ~1–1.5 h, or crack-web tuning ~30 min); sustained 60 fps and real-phone behaviour.
+
 ## December 12, 2026 torque-wrench release
 
 Cloudflare Pages production `4da833b1-af69-44dc-bbe4-27404be19db8` serves both the torque-wrench

@@ -58,9 +58,17 @@ private runtime. No showreel/JG-041 commit was taken.
   error.
 - Stills: `.scratch/debris-port-shots/{breakthrough,orbit,post}.png`.
 
+## Deployment
+
+Deployed 2026-12-13 as Cloudflare Pages production `16c4aca7-0671-4c54-8f04-ad6301b9dfca` (source
+`8b78d9c2`, code `f2d89369`) through `scripts/deploy-studiomark.ps1 -SkipSync`, which applied the
+`proto/merged` homepage overlay itself. Live checks: `/home/` byte-identical to the reticle page
+(21,458 B) with `home/main.js` matching `proto/merged/main.js`; `/torque-wrench/` serves the new
+bundle and the `Scene` chunk carries `uShockCenter` / `evaluateSurfaceShockwave`; the drawing evidence
+still reports `cacheVersion: 9`, `status: "verified"`. Rollback target is `4da833b1` (2026-12-12).
+
 ## Open
 
-Not deployed and not owner-reviewed. The shockwave is a thin glow rather than a dominant ring at the
-progress values main now uses (fracture is already .49 at the orbit start, as the source branch
-recorded); whether that reads strongly enough is a visual judgement, not a test result. Portal
-lightning and the metrology environment remain unported.
+Portal lightning (port ~1–1.5 h, or crack-web tuning ~30 min) and the metrology environment remain
+unported. Owner visual acceptance of the debris field, the wave size and the shockwave read is open;
+sustained 60 fps and real-phone behaviour remain unverified.
