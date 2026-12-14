@@ -67,6 +67,13 @@ Deployed 2026-12-13 as Cloudflare Pages production `16c4aca7-0671-4c54-8f04-ad63
 bundle and the `Scene` chunk carries `uShockCenter` / `evaluateSurfaceShockwave`; the drawing evidence
 still reports `cacheVersion: 9`, `status: "verified"`. Rollback target is `4da833b1` (2026-12-12).
 
+## Owner acceptance
+
+Mark reviewed the deployed build on 2026-12-13 and approved: "I approve the debris field and the
+shockwave." That covers the 360° debris field, the shard strata and the enlarged blast wave on the
+stock and desk. Portal lightning, the metrology environment and the deferred HUD work are not part of
+this acceptance.
+
 ## Open
 
 Portal lightning (port ~1–1.5 h, or crack-web tuning ~30 min) and the metrology environment remain
