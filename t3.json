@@ -23,8 +23,7 @@
     {
       "name": "Open loops",
       "command": "git diff HEAD --exit-code --stat",
-      "icon": "debug",
-      "runOnSettle": true
+      "icon": "debug"
     }
   ]
 }
