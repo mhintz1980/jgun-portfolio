@@ -1,0 +1,30 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "defaultThreadEnvMode": "worktree",
+  "scripts": [
+    {
+      "name": "Setup",
+      "command": "npm ci",
+      "icon": "configure",
+      "runOnWorktreeCreate": true,
+      "async": false
+    },
+    {
+      "name": "Dev",
+      "command": "npm run dev -- --host 127.0.0.1 --port 5173 --strictPort",
+      "icon": "play",
+      "previewUrl": "http://localhost:5173",
+      "autoOpenPreview": true,
+      "stopOnSettle": true
+    },
+    { "name": "Lint", "command": "npm run lint", "icon": "lint" },
+    { "name": "Typecheck", "command": "npm run typecheck", "icon": "test" },
+    { "name": "Test", "command": "npm test", "icon": "test" },
+    {
+      "name": "Open loops",
+      "command": "git diff HEAD --exit-code --stat",
+      "icon": "debug",
+      "runOnSettle": true
+    }
+  ]
+}
