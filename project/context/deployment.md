@@ -1,5 +1,27 @@
 # Deployment — studiomark.dev Runbook (JG-019)
 
+## December 15, 2026 homepage drop-reel release
+
+Cloudflare Pages production `c60a0df0-9674-482c-b74e-a68d09dabd4d` serves the homepage dive changes
+from `47bf3415` on branch `t3/c4f22942` (main + this one commit; **not yet merged to main**, so a
+deploy from main would roll it back). Rollback target is `16c4aca7-0671-4c54-8f04-ad6301b9dfca`.
+
+- **What shipped (Mark's rulings, 2026-12-15).** Project 01 lands on `proto/merged/tw/drop-reel.mp4`.
+  The clip is cut from `showreel-v3.mp4` 15.3–21.6 s, between the burned-in titles, and plays forward
+  then reversed (12.6 s, 4.1 MB). It fills the screen with fit contain on the reel's navy `#0d1825`.
+  Project 03's existing reel also fills the screen (cover crop, anchored left). The dive screens drop
+  the sheet border, the title block and the slide caption with its arrows. The climb-out box sits
+  bottom-right on desktop. On phones it sits bottom-left, with Enable sound stacked above it and
+  tappable there.
+- **Deploy path.** `scripts/deploy-studiomark.ps1 -SkipSync` ran typecheck, 137 files / 1,598 tests,
+  the build, the homepage overlay and the launch gate (3,079 files, 187.97 MB, all ≤ 24 MiB). Upload
+  added 11 files.
+- **Live verification.** On `jgun-portfolio.pages.dev`, `studiomark.dev` (which redirects to www)
+  and the deployment URL, `home/main.js` and `home/tw/drop-reel.mp4` are byte-identical to the
+  commit, and `/home/` carries `--reticle-ink` and the new `pjV` markup.
+- **Not claimed.** Astra review of the visual changes, real-iPhone Safari playback of the in-DOM
+  `<video id="pjV">`, and owner sign-off on the live site.
+
 ## December 13, 2026 debris-field release
 
 Cloudflare Pages production `16c4aca7-0671-4c54-8f04-ad6301b9dfca` serves the 360° debris field and
