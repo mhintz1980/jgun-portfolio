@@ -3,8 +3,8 @@
 ## December 15, 2026 homepage drop-reel release
 
 Cloudflare Pages production `c60a0df0-9674-482c-b74e-a68d09dabd4d` serves the homepage dive changes
-from `47bf3415` on branch `t3/c4f22942` (main + this one commit; **not yet merged to main**, so a
-deploy from main would roll it back). Rollback target is `16c4aca7-0671-4c54-8f04-ad6301b9dfca`.
+from `47bf3415`, built on branch `t3/c4f22942` and fast-forwarded into `main` with Mark's approval
+the same day. Rollback target is `16c4aca7-0671-4c54-8f04-ad6301b9dfca`.
 
 - **What shipped (Mark's rulings, 2026-12-15).** Project 01 lands on `proto/merged/tw/drop-reel.mp4`.
   The clip is cut from `showreel-v3.mp4` 15.3–21.6 s, between the burned-in titles, and plays forward
@@ -19,8 +19,9 @@ deploy from main would roll it back). Rollback target is `16c4aca7-0671-4c54-8f0
 - **Live verification.** On `jgun-portfolio.pages.dev`, `studiomark.dev` (which redirects to www)
   and the deployment URL, `home/main.js` and `home/tw/drop-reel.mp4` are byte-identical to the
   commit, and `/home/` carries `--reticle-ink` and the new `pjV` markup.
-- **Not claimed.** Astra review of the visual changes, real-iPhone Safari playback of the in-DOM
-  `<video id="pjV">`, and owner sign-off on the live site.
+- **Owner acceptance.** Mark accepted the changes the same day ("All your changes are good").
+- **Not claimed.** Astra review of the visual changes, and real-iPhone Safari playback of the in-DOM
+  `<video id="pjV">`.
 
 ## December 13, 2026 debris-field release
 
