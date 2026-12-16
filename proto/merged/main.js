@@ -23,11 +23,11 @@ const damp = (rate, dt) => 1 - Math.exp(-rate * dt)
 /* ───────────── content (wording from src/home/content.ts) ───────────── */
 const PROJECTS = [
   { n: '01', title: 'Industrial torque wrench', line: 'A pneumatic torque wrench and its planetary gearbox, taken apart in 3D as you scroll.', tags: 'Planetary gearbox · GD&T · DFM', status: 'Live, work in progress', href: '/torque-wrench/', link: 'Open the 3D teardown',
-    imgs: [['/home/stacks/torque-wrench/08.webp', 'Sun-to-planet mesh, macro view'], ['/home/stacks/torque-wrench/09.webp', 'Stage 1 planets seated on the sun gear'], ['/home/stacks/torque-wrench/07.webp', 'Hobbed shaft, formed gear teeth'], ['/home/stacks/torque-wrench/05.webp', 'Gear housing detail drawing']] },
+    imgs: [['./tw/drop-reel.mp4', 'Gearbox teardown, planetary stages', { full: true, fit: 'contain', bg: '#0d1825' }], ['/home/stacks/torque-wrench/08.webp', 'Sun-to-planet mesh, macro view'], ['/home/stacks/torque-wrench/09.webp', 'Stage 1 planets seated on the sun gear'], ['/home/stacks/torque-wrench/07.webp', 'Hobbed shaft, formed gear teeth'], ['/home/stacks/torque-wrench/05.webp', 'Gear housing detail drawing']] },
   { n: '02', title: 'The Quiet Machine', line: 'A diesel pump package in a sound-attenuating enclosure: air path, heat and sound, in section.', tags: 'Enclosures · sheet metal · weldments', status: 'Live, work in progress', href: '/quiet-machine/', link: 'Open the 3D section study',
     imgs: [['/home/stacks/quiet-machine/01.webp', 'Cutaway: pump, drive and engine'], ['/home/stacks/quiet-machine/02.webp', 'Sound-attenuated enclosure, closed'], ['/home/stacks/quiet-machine/04.webp', 'Enclosure framing and baffles'], ['/home/stacks/quiet-machine/06.webp', 'Skid base, under-floor detail']] },
   { n: '03', title: 'Armament components and receiver systems', line: 'Rifle receivers and small-arms parts, drawn for the machine shop. That includes receiver work: 3D scan data rebuilt into toleranced, manufacturable CAD.', tags: 'Forgings · GD&T · machining', status: 'Under construction', href: '/armament/', link: 'Open the project page',
-    imgs: [['./arm/drop-reel.mp4', 'Armament cut, then receiver teardown (WIP)'], ['/home/stacks/armament/07.webp', 'AR-pattern rifle, grayscale render'], ['/home/stacks/armament/05.webp', 'Billet upper and lower, CAD render'], ['/home/stacks/armament/03.webp', 'Handguard, three views'], ['/home/stacks/armament/02.webp', 'Lower receiver machining drawing'], ['/home/stacks/armament/08.webp', 'Bolt carrier, CAD render']] },
+    imgs: [['./arm/drop-reel.mp4', 'Armament cut, then receiver teardown (WIP)', { full: true }], ['/home/stacks/armament/07.webp', 'AR-pattern rifle, grayscale render'], ['/home/stacks/armament/05.webp', 'Billet upper and lower, CAD render'], ['/home/stacks/armament/03.webp', 'Handguard, three views'], ['/home/stacks/armament/02.webp', 'Lower receiver machining drawing'], ['/home/stacks/armament/08.webp', 'Bolt carrier, CAD render']] },
   { n: '04', title: 'Renderings and visualizations', line: 'Product renders made straight from the CAD model.', tags: 'Rendering · materials · lighting', status: 'Gallery', href: null, link: '',
     imgs: [['/home/stacks/renderings/03.webp', 'Gearbox drive, low-key lighting'], ['/home/stacks/renderings/02.webp', 'Hydraulic square-drive wrench'], ['/home/stacks/renderings/04.webp', 'Angle-head tool study'], ['/home/stacks/renderings/05.webp', 'Free-float handguard']] },
 ]
@@ -220,7 +220,7 @@ function stopPlateVid() { if (plateVid && !plateVid.paused) plateVid.pause() }
 function loadPlateVid(src) {
   const url = new URL(src, import.meta.url).href
   if (!plateVid) {
-    plateVid = document.createElement('video')
+    plateVid = $('pjV')   // in the project dialog, so a full-screen reel shows the same element the plate samples
     plateVid.muted = true; plateVid.loop = true; plateVid.playsInline = true; plateVid.preload = 'auto'
     plateVidTex = new THREE.VideoTexture(plateVid)
     plateVidTex.colorSpace = THREE.NoColorSpace
@@ -846,9 +846,13 @@ function fallPose(u, out) {
 }
 async function setImage(i) {
   const p = PROJECTS[fall.k - 1]; fall.img = (i + p.imgs.length) % p.imgs.length
-  const [src, label] = p.imgs[fall.img]
+  const [src, label, opt] = p.imgs[fall.img]
   $('pjC').textContent = `${String(fall.img + 1).padStart(2, '0')} / ${String(p.imgs.length).padStart(2, '0')} · ${label}`
   const k = fall.k, n = fall.img, isVid = src.endsWith('.mp4')
+  // a { full: true } reel fills the screen once the fall lands (Mark 2026-12-15: Projects 01 and 03 drop straight into their videos); the plate still carries it on the way down
+  $('proj').classList.toggle('full', isVid && !!opt?.full)
+  // fit 'contain' + the reel's own edge colour keeps a wide subject whole at any aspect (the torque wrench spans the frame); default is the CSS cover crop
+  { const v = $('pjV').style; v.objectFit = opt?.fit || ''; v.objectPosition = opt?.fit ? 'center' : ''; v.background = opt?.bg || '' }
   if (!isVid) stopPlateVid()
   const t = isVid ? await loadPlateVid(src) : await loadTex(src)
   if (!t || k !== fall.k || n !== fall.img) return
@@ -898,6 +902,7 @@ document.addEventListener('click', e => {
   scrollTo({ top: (C4_AT + +b.dataset.beat + EXTRA) * SEC, behavior: RM ? 'auto' : 'smooth' })
 })
 $('pjX').addEventListener('click', climbOut)
+new ResizeObserver(([e]) => document.body.style.setProperty('--pjh', e.target.offsetHeight + 'px')).observe($('proj').querySelector('.in'))   // phone dive: Enable sound stacks above the climb-out box
 $('pjPrev').addEventListener('click', () => setImage(fall.img - 1)); $('pjNext').addEventListener('click', () => setImage(fall.img + 1))
 let hover = -1
 // a short press on a stage falls into it; a long press only opens the lens wider
@@ -1211,7 +1216,7 @@ function frame(now) {
   $('proj').style.opacity = fall.active && !plateOff ? sstep(.9, 1, fall.u).toFixed(3) : 0
   const panelOpen = fall.active && fall.u > .88 && !plateOff && fall.dir > 0
   $('proj').classList.toggle('on', fall.active && fall.u > .88 && !plateOff)
-  if (panelOpen && $('proj').getAttribute('aria-hidden') === 'true') { $('proj').setAttribute('aria-hidden', 'false'); document.querySelector('main').inert = true; document.querySelector('header.top').inert = true; $('snd').inert = true; $('pjT').focus({ preventScroll: true }) }
+  if (panelOpen && $('proj').getAttribute('aria-hidden') === 'true') { $('proj').setAttribute('aria-hidden', 'false'); document.querySelector('main').inert = true; document.querySelector('header.top').inert = true; $('snd').inert = !(mobile && $('proj').classList.contains('full')); $('pjT').focus({ preventScroll: true }) }
   const dOp = fall.active ? sstep(.12, .3, fall.u) * (1 - sstep(.8, .92, fall.u)) : 0
   $('depth').style.opacity = dOp.toFixed(2)
   if (dOp > 0) $('depN').textContent = Math.max(0, fall.from.pos.y - camera.position.y).toFixed(1).padStart(4, '0')
