@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig, configDefaults } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import type { Plugin } from 'vite'
+import { normalizePath, type Plugin } from 'vite'
 import { PAGES } from './src/shared/pages'
 import { excludePublicAssets } from './build/excludePublicAssets'
 
@@ -32,10 +32,17 @@ function dropBundledDracoDecoders(): Plugin {
   }
 }
 
+// Big folders the app never imports. Watching them (~220k files) stalls the dev server so badly that
+// no page loads. Anchored to this checkout, since worktrees live under .claude/ and need their own watcher.
+const unwatched = ['.archive', '.claude', '.scratch', 'project', 'remotion'].map(
+  (dir) => `${normalizePath(fileURLToPath(new URL(dir, import.meta.url)))}/**`,
+)
+
 export default defineConfig({
   plugins: [react(), tailwindcss(), dropBundledDracoDecoders(), excludePublicAssets()],
   // Multi-page: HTML middlewares without the SPA fallback, so /quiet-machine/ is its own document.
   appType: 'mpa',
+  server: { watch: { ignored: unwatched } },
   build: {
     rollupOptions: { input },
   },
